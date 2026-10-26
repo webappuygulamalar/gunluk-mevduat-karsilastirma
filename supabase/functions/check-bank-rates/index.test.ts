@@ -10,6 +10,8 @@ import {
   parseAkbankSerbestPlus,
   parseFibabankaFonluKiraz,
   parseFibabankaKirazHosgeldin,
+  parseIngHosGeldin,
+  parseIngIlkDefaMusteri,
   parseTomBank,
   matchStoredBands,
   parseYapiKrediSinirsizHesap,
@@ -98,6 +100,20 @@ const TOM_AFTER_20261019_STORED: BankRateRow[] = [
   stubRate({ alt_limit: 35000000, ust_limit: 75000000, vadesizde_kalacak: 5000000, yillik_brut_oran: 0.39 }),
 ];
 
+// 2026-10-21'de onaylanan ve 2026-10-26 kaynak değişikliğinden hemen önce
+// canlıda duran yapı.
+const TOM_AFTER_20261021_STORED: BankRateRow[] = [
+  stubRate({ alt_limit: 10000, ust_limit: 49999.99, vadesizde_kalacak: 7500, yillik_brut_oran: 0.44 }),
+  stubRate({ alt_limit: 50000, ust_limit: 99999.99, vadesizde_kalacak: 15000, yillik_brut_oran: 0.44 }),
+  stubRate({ alt_limit: 100000, ust_limit: 249999.99, vadesizde_kalacak: 30000, yillik_brut_oran: 0.44 }),
+  stubRate({ alt_limit: 250000, ust_limit: 499999.99, vadesizde_kalacak: 60000, yillik_brut_oran: 0.44 }),
+  stubRate({ alt_limit: 500000, ust_limit: 1249999.99, vadesizde_kalacak: 150000, yillik_brut_oran: 0.44 }),
+  stubRate({ alt_limit: 1250000, ust_limit: 2499999.99, vadesizde_kalacak: 300000, yillik_brut_oran: 0.44 }),
+  stubRate({ alt_limit: 2500000, ust_limit: 4999999.99, vadesizde_kalacak: 500000, yillik_brut_oran: 0.44 }),
+  stubRate({ alt_limit: 5000000, ust_limit: 9999999.99, vadesizde_kalacak: 1000000, yillik_brut_oran: 0.44 }),
+  stubRate({ alt_limit: 10000000, ust_limit: 20000000, vadesizde_kalacak: 2000000, yillik_brut_oran: 0.44 }),
+];
+
 function withFetchStub<T>(impl: (input: string | URL | Request, init?: RequestInit) => Promise<Response>, fn: () => Promise<T>): Promise<T> {
   const original = globalThis.fetch;
   // deno-lint-ignore no-explicit-any
@@ -163,6 +179,28 @@ Deno.test("TOM Bank: 2026-10-21 resmî tam tablo değişikliği 9 bant olarak g�
     assertEquals(Math.round((result.bands[i + 1].alt_limit - result.bands[i].ust_limit) * 100) / 100, 0.01);
   }
   assertEquals(result.bands[8].ust_limit, 20000000);
+});
+
+Deno.test("TOM Bank: 2026-10-26 x / x+1 kaynak sınırları alt limiti -0,99 TL ile güvenle normalize edilir", async () => {
+  const html = await readFixture("tombank_full_structure_20261026.html");
+  const result = parseTomBank(html);
+  assert(result.ok, `TOM parse hatası: ${result.error ?? ""}`);
+  assertEquals(result.bands.length, 9);
+  assertEquals(result.bands.map((band) => band.alt_limit), [
+    10000, 50000.01, 100000.01, 250000.01, 500000.01, 1250000.01, 2500000.01, 5000000.01, 10000000.01,
+  ]);
+  assertEquals(result.bands.map((band) => band.ust_limit), [
+    50000, 100000, 250000, 500000, 1250000, 2500000, 5000000, 10000000, 20000000,
+  ]);
+  for (let i = 0; i < result.bands.length - 1; i++) {
+    assertEquals(Math.round((result.bands[i + 1].alt_limit - result.bands[i].ust_limit) * 100) / 100, 0.01);
+  }
+  assertStringIncludes(String(result.bands[1].raw?.Normalizasyon), "-0,99 TL");
+
+  const matched = matchStoredBands("TOM Bank", TOM_AFTER_20261021_STORED, result.bands);
+  assert(matched.ok, matched.error);
+  assertEquals(matched.structuralChange, true);
+  assertEquals(matched.pairs.length, 9);
 });
 
 Deno.test("TOM Bank: doğrulanmış 9 satırlı tam yapı değişikliği admin onay önerilerine eşleştirilir", async () => {
@@ -260,6 +298,71 @@ Deno.test("Fibabanka: 1 TL/0,01 TL dışında yapısal boşluk varsa oran öneri
   assertEquals(fonlu.ok, false);
   if (!hosgeldin.ok) assertStringIncludes(hosgeldin.error ?? "", "bitişik değil");
   if (!fonlu.ok) assertStringIncludes(fonlu.error ?? "", "bitişik değil");
+});
+
+// ---------------------------------------------------------------------------
+// ING — resmî tablonun tam-TL gösterimini kuruş hassasiyetinde normalize et
+// ---------------------------------------------------------------------------
+function ingTableHtml(replace = ""): string {
+  const ranges = [
+    ["3.000 - 9.999 TL", "3.000 TL"],
+    ["10.000 - 49.999 TL", "5.000 TL"],
+    ["50.000 - 99.999 TL", "7.500 TL"],
+    ["100.000 - 249.999 TL", "15.000 TL"],
+    ["250.000 - 499.999 TL", "30.000 TL"],
+    ["500.000 - 999.999 TL", "75.000 TL"],
+    ["1.000.000 - 1.999.999 TL", "150.000 TL"],
+    ["2.000.000 - 4.999.999 TL", "285.000 TL"],
+    ["5.000.000 - 7.499.999 TL", "600.000 TL"],
+    ["7.500.000 - 9.999.999 TL", "900.000 TL"],
+    ["10.000.000 - 14.999.999 TL", "1.250.000 TL"],
+    ["15.000.000 TL - 24.999.999 TL", "2.000.000 TL"],
+    ["25.000.000 TL - 34.999.999 TL", "3.000.000 TL"],
+    ["35.000.000 TL ve üzeri", "3.000.000 TL"],
+  ];
+  const body = ranges.map(([range, idle], index) =>
+    `<tr><td>${index === 1 && replace ? replace : range}</td><td>${idle}</td><td>${index === 13 ? "%23" : "%43"}</td><td>${index === 13 ? "%23" : "%38"}</td></tr>`
+  ).join("");
+  return `<table class="rate-table"><thead><tr><th>Türk Lirası Bakiye</th><th>Faiz İşletilmeyecek Tutar</th><th>ING Mobil'den Yeni Müşterilere Özel</th><th>Hoş Geldin Faizi</th></tr></thead><tbody>${body}</tbody></table>`;
+}
+
+Deno.test("ING: iki ürünün 14 bandı tam-TL kaynaktan kuruş boşluğu bırakmadan normalize edilir", () => {
+  const html = ingTableHtml();
+  const hosgeldin = parseIngHosGeldin(html);
+  const ilkDefa = parseIngIlkDefaMusteri(html);
+
+  assert(hosgeldin.ok, `ING Hoş geldin parse hatası: ${!hosgeldin.ok ? hosgeldin.error : ""}`);
+  assert(ilkDefa.ok, `ING ilk müşteri parse hatası: ${!ilkDefa.ok ? ilkDefa.error : ""}`);
+  if (!hosgeldin.ok || !ilkDefa.ok) return;
+
+  for (const result of [hosgeldin, ilkDefa]) {
+    assertEquals(result.bands.length, 14);
+    for (let i = 0; i < result.bands.length - 1; i++) {
+      assertEquals(
+        Math.round((result.bands[i + 1].alt_limit - result.bands[i].ust_limit) * 100) / 100,
+        0.01,
+      );
+    }
+    assertEquals(result.bands[0].ust_limit, 9999.99);
+    assertEquals(result.bands[12].ust_limit, 34999999.99);
+    assertEquals(result.bands[13].ust_limit, 9999999999, "açık uçlu son bant değiştirilmemeli");
+    assertStringIncludes(String(result.bands[0].raw?.Normalizasyon), "9.999,99");
+  }
+
+  assertEquals(hosgeldin.bands.slice(0, 13).map((band) => band.yillik_brut_oran), Array(13).fill(0.38));
+  assertEquals(ilkDefa.bands.slice(0, 13).map((band) => band.yillik_brut_oran), Array(13).fill(0.43));
+  assertEquals(hosgeldin.bands[13].yillik_brut_oran, 0.23);
+  assertEquals(ilkDefa.bands[13].yillik_brut_oran, 0.23);
+});
+
+Deno.test("ING: 1 TL/0,01 TL dışında yapısal boşluk varsa oran önerilmez", () => {
+  const html = ingTableHtml("10.100 - 49.999 TL");
+  const hosgeldin = parseIngHosGeldin(html);
+  const ilkDefa = parseIngIlkDefaMusteri(html);
+  assertEquals(hosgeldin.ok, false);
+  assertEquals(ilkDefa.ok, false);
+  if (!hosgeldin.ok) assertStringIncludes(hosgeldin.error ?? "", "bitişik değil");
+  if (!ilkDefa.ok) assertStringIncludes(ilkDefa.error ?? "", "bitişik değil");
 });
 
 // ---------------------------------------------------------------------------

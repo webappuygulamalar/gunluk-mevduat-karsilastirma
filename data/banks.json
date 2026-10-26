@@ -1,74 +1,74 @@
 [
   {
     "banka": "TOM Bank",
-    "altLimit": 7500,
+    "altLimit": 10000,
     "ustLimit": 49999.99,
     "vadesizdeKalacak": 7500,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.44,
     "not": ""
   },
   {
     "banka": "TOM Bank",
     "altLimit": 50000,
+    "ustLimit": 99999.99,
+    "vadesizdeKalacak": 15000,
+    "yillikBrutOran": 0.44,
+    "not": ""
+  },
+  {
+    "banka": "TOM Bank",
+    "altLimit": 100000,
     "ustLimit": 249999.99,
-    "vadesizdeKalacak": 35000,
-    "yillikBrutOran": 0.43,
+    "vadesizdeKalacak": 30000,
+    "yillikBrutOran": 0.44,
     "not": ""
   },
   {
     "banka": "TOM Bank",
     "altLimit": 250000,
     "ustLimit": 499999.99,
-    "vadesizdeKalacak": 50000,
-    "yillikBrutOran": 0.43,
+    "vadesizdeKalacak": 60000,
+    "yillikBrutOran": 0.44,
     "not": ""
   },
   {
     "banka": "TOM Bank",
     "altLimit": 500000,
     "ustLimit": 1249999.99,
-    "vadesizdeKalacak": 200000,
-    "yillikBrutOran": 0.475,
+    "vadesizdeKalacak": 150000,
+    "yillikBrutOran": 0.44,
     "not": ""
   },
   {
     "banka": "TOM Bank",
     "altLimit": 1250000,
     "ustLimit": 2499999.99,
-    "vadesizdeKalacak": 450000,
-    "yillikBrutOran": 0.48,
+    "vadesizdeKalacak": 300000,
+    "yillikBrutOran": 0.44,
     "not": ""
   },
   {
     "banka": "TOM Bank",
     "altLimit": 2500000,
-    "ustLimit": 7499999.99,
-    "vadesizdeKalacak": 775000,
+    "ustLimit": 4999999.99,
+    "vadesizdeKalacak": 500000,
     "yillikBrutOran": 0.44,
     "not": ""
   },
   {
     "banka": "TOM Bank",
-    "altLimit": 7500000,
-    "ustLimit": 17499999.99,
-    "vadesizdeKalacak": 1750000,
-    "yillikBrutOran": 0.445,
-    "not": ""
-  },
-  {
-    "banka": "TOM Bank",
-    "altLimit": 17500000,
-    "ustLimit": 34999999.99,
-    "vadesizdeKalacak": 3000000,
+    "altLimit": 5000000,
+    "ustLimit": 9999999.99,
+    "vadesizdeKalacak": 1000000,
     "yillikBrutOran": 0.44,
     "not": ""
   },
   {
     "banka": "TOM Bank",
-    "altLimit": 35000000,
-    "ustLimit": 75000000,
-    "vadesizdeKalacak": 5000000,
-    "yillikBrutOran": 0.43,
+    "altLimit": 10000000,
+    "ustLimit": 20000000,
+    "vadesizdeKalacak": 2000000,
+    "yillikBrutOran": 0.44,
     "not": ""
   },
   {
@@ -76,7 +76,7 @@
     "altLimit": 0,
     "ustLimit": 49999.99,
     "vadesizdeKalacak": 7500,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -84,7 +84,7 @@
     "altLimit": 50000,
     "ustLimit": 74999.99,
     "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -92,7 +92,7 @@
     "altLimit": 75000,
     "ustLimit": 99999.99,
     "vadesizdeKalacak": 12500,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -100,7 +100,7 @@
     "altLimit": 100000,
     "ustLimit": 249999.99,
     "vadesizdeKalacak": 15000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -108,7 +108,7 @@
     "altLimit": 250000,
     "ustLimit": 349999.99,
     "vadesizdeKalacak": 30000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -116,7 +116,7 @@
     "altLimit": 350000,
     "ustLimit": 499999.99,
     "vadesizdeKalacak": 40000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -124,7 +124,7 @@
     "altLimit": 500000,
     "ustLimit": 749999.99,
     "vadesizdeKalacak": 60000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -132,7 +132,7 @@
     "altLimit": 750000,
     "ustLimit": 999999.99,
     "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -140,7 +140,7 @@
     "altLimit": 1000000,
     "ustLimit": 1999999.99,
     "vadesizdeKalacak": 150000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -148,7 +148,7 @@
     "altLimit": 2000000,
     "ustLimit": 2499999.99,
     "vadesizdeKalacak": 200000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -156,7 +156,7 @@
     "altLimit": 2500000,
     "ustLimit": 3499999.99,
     "vadesizdeKalacak": 300000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -164,7 +164,7 @@
     "altLimit": 3500000,
     "ustLimit": 4999999.99,
     "vadesizdeKalacak": 400000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -172,7 +172,7 @@
     "altLimit": 5000000,
     "ustLimit": 7499999.99,
     "vadesizdeKalacak": 600000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -180,7 +180,7 @@
     "altLimit": 7500000,
     "ustLimit": 9999999.99,
     "vadesizdeKalacak": 850000,
-    "yillikBrutOran": 0.4175,
+    "yillikBrutOran": 0.42,
     "not": ""
   },
   {
@@ -188,7 +188,7 @@
     "altLimit": 10000000,
     "ustLimit": 19999999.99,
     "vadesizdeKalacak": 1250000,
-    "yillikBrutOran": 0.2775,
+    "yillikBrutOran": 0.2725,
     "not": ""
   },
   {
@@ -196,7 +196,7 @@
     "altLimit": 20000000,
     "ustLimit": 29999999.99,
     "vadesizdeKalacak": 2000000,
-    "yillikBrutOran": 0.2775,
+    "yillikBrutOran": 0.2725,
     "not": ""
   },
   {
@@ -204,7 +204,7 @@
     "altLimit": 30000000,
     "ustLimit": 9999999999,
     "vadesizdeKalacak": 2000000,
-    "yillikBrutOran": 0.255,
+    "yillikBrutOran": 0.25,
     "not": ""
   },
   {
@@ -212,7 +212,7 @@
     "altLimit": 10000,
     "ustLimit": 49999.99,
     "vadesizdeKalacak": 5000,
-    "yillikBrutOran": 0.405,
+    "yillikBrutOran": 0.4025,
     "not": ""
   },
   {
@@ -220,7 +220,7 @@
     "altLimit": 50000,
     "ustLimit": 99999.99,
     "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.405,
+    "yillikBrutOran": 0.4025,
     "not": ""
   },
   {
@@ -228,7 +228,7 @@
     "altLimit": 100000,
     "ustLimit": 249999.99,
     "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.405,
+    "yillikBrutOran": 0.4025,
     "not": ""
   },
   {
@@ -236,7 +236,7 @@
     "altLimit": 250000,
     "ustLimit": 499999.99,
     "vadesizdeKalacak": 40000,
-    "yillikBrutOran": 0.405,
+    "yillikBrutOran": 0.4025,
     "not": ""
   },
   {
@@ -244,7 +244,7 @@
     "altLimit": 500000,
     "ustLimit": 999999.99,
     "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.405,
+    "yillikBrutOran": 0.4025,
     "not": ""
   },
   {
@@ -252,7 +252,7 @@
     "altLimit": 1000000,
     "ustLimit": 1999999.99,
     "vadesizdeKalacak": 150000,
-    "yillikBrutOran": 0.405,
+    "yillikBrutOran": 0.4025,
     "not": ""
   },
   {
@@ -260,7 +260,7 @@
     "altLimit": 2000000,
     "ustLimit": 2999999.99,
     "vadesizdeKalacak": 250000,
-    "yillikBrutOran": 0.405,
+    "yillikBrutOran": 0.4025,
     "not": ""
   },
   {
@@ -268,7 +268,7 @@
     "altLimit": 3000000,
     "ustLimit": 4999999.99,
     "vadesizdeKalacak": 400000,
-    "yillikBrutOran": 0.405,
+    "yillikBrutOran": 0.4025,
     "not": ""
   },
   {
@@ -276,7 +276,7 @@
     "altLimit": 5000000,
     "ustLimit": 10000000,
     "vadesizdeKalacak": 700000,
-    "yillikBrutOran": 0.405,
+    "yillikBrutOran": 0.4025,
     "not": ""
   },
   {
@@ -284,7 +284,7 @@
     "altLimit": 10000,
     "ustLimit": 24999.99,
     "vadesizdeKalacak": 5000,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -292,7 +292,7 @@
     "altLimit": 25000,
     "ustLimit": 49999.99,
     "vadesizdeKalacak": 7500,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -300,7 +300,7 @@
     "altLimit": 50000,
     "ustLimit": 99999.99,
     "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -308,7 +308,7 @@
     "altLimit": 100000,
     "ustLimit": 249999.99,
     "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -316,7 +316,7 @@
     "altLimit": 250000,
     "ustLimit": 499999.99,
     "vadesizdeKalacak": 40000,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -324,7 +324,7 @@
     "altLimit": 500000,
     "ustLimit": 999999.99,
     "vadesizdeKalacak": 65000,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -332,7 +332,7 @@
     "altLimit": 1000000,
     "ustLimit": 1999999.99,
     "vadesizdeKalacak": 175000,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -340,7 +340,7 @@
     "altLimit": 2000000,
     "ustLimit": 2999999.99,
     "vadesizdeKalacak": 300000,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -348,7 +348,7 @@
     "altLimit": 3000000,
     "ustLimit": 3999999.99,
     "vadesizdeKalacak": 400000,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -356,7 +356,7 @@
     "altLimit": 4000000,
     "ustLimit": 4999999.99,
     "vadesizdeKalacak": 500000,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -364,7 +364,7 @@
     "altLimit": 5000000,
     "ustLimit": 7499999.99,
     "vadesizdeKalacak": 750000,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -372,7 +372,7 @@
     "altLimit": 7500000,
     "ustLimit": 10000000,
     "vadesizdeKalacak": 1000000,
-    "yillikBrutOran": 0.42,
+    "yillikBrutOran": 0.41,
     "not": "Dijital kanallara özel Kiraz Hesap Hoş Geldin oranı."
   },
   {
@@ -504,7 +504,7 @@
     "altLimit": 500000.01,
     "ustLimit": 1000000,
     "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.44,
+    "yillikBrutOran": 0.43,
     "not": ""
   },
   {
@@ -582,7 +582,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 3000,
-    "ustLimit": 9999,
+    "ustLimit": 9999.99,
     "vadesizdeKalacak": 3000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -590,7 +590,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 10000,
-    "ustLimit": 49999,
+    "ustLimit": 49999.99,
     "vadesizdeKalacak": 5000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -598,7 +598,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 50000,
-    "ustLimit": 99999,
+    "ustLimit": 99999.99,
     "vadesizdeKalacak": 7500,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -606,7 +606,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 100000,
-    "ustLimit": 249999,
+    "ustLimit": 249999.99,
     "vadesizdeKalacak": 15000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -614,7 +614,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 250000,
-    "ustLimit": 499999,
+    "ustLimit": 499999.99,
     "vadesizdeKalacak": 30000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -622,7 +622,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 500000,
-    "ustLimit": 999999,
+    "ustLimit": 999999.99,
     "vadesizdeKalacak": 75000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -630,7 +630,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 1000000,
-    "ustLimit": 1999999,
+    "ustLimit": 1999999.99,
     "vadesizdeKalacak": 150000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -638,7 +638,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 2000000,
-    "ustLimit": 4999999,
+    "ustLimit": 4999999.99,
     "vadesizdeKalacak": 285000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -646,7 +646,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 5000000,
-    "ustLimit": 7499999,
+    "ustLimit": 7499999.99,
     "vadesizdeKalacak": 600000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -654,7 +654,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 7500000,
-    "ustLimit": 9999999,
+    "ustLimit": 9999999.99,
     "vadesizdeKalacak": 900000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -662,7 +662,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 10000000,
-    "ustLimit": 14999999,
+    "ustLimit": 14999999.99,
     "vadesizdeKalacak": 1250000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -670,7 +670,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 15000000,
-    "ustLimit": 24999999,
+    "ustLimit": 24999999.99,
     "vadesizdeKalacak": 2000000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -678,7 +678,7 @@
   {
     "banka": "ING ilk defa müşteri kampanyası",
     "altLimit": 25000000,
-    "ustLimit": 34999999,
+    "ustLimit": 34999999.99,
     "vadesizdeKalacak": 3000000,
     "yillikBrutOran": 0.44,
     "not": ""
@@ -694,7 +694,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 3000,
-    "ustLimit": 9999,
+    "ustLimit": 9999.99,
     "vadesizdeKalacak": 3000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -702,7 +702,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 10000,
-    "ustLimit": 49999,
+    "ustLimit": 49999.99,
     "vadesizdeKalacak": 5000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -710,7 +710,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 50000,
-    "ustLimit": 99999,
+    "ustLimit": 99999.99,
     "vadesizdeKalacak": 7500,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -718,7 +718,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 100000,
-    "ustLimit": 249999,
+    "ustLimit": 249999.99,
     "vadesizdeKalacak": 15000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -726,7 +726,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 250000,
-    "ustLimit": 499999,
+    "ustLimit": 499999.99,
     "vadesizdeKalacak": 30000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -734,7 +734,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 500000,
-    "ustLimit": 999999,
+    "ustLimit": 999999.99,
     "vadesizdeKalacak": 75000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -742,7 +742,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 1000000,
-    "ustLimit": 1999999,
+    "ustLimit": 1999999.99,
     "vadesizdeKalacak": 150000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -750,7 +750,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 2000000,
-    "ustLimit": 4999999,
+    "ustLimit": 4999999.99,
     "vadesizdeKalacak": 285000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -758,7 +758,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 5000000,
-    "ustLimit": 7499999,
+    "ustLimit": 7499999.99,
     "vadesizdeKalacak": 600000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -766,7 +766,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 7500000,
-    "ustLimit": 9999999,
+    "ustLimit": 9999999.99,
     "vadesizdeKalacak": 900000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -774,7 +774,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 10000000,
-    "ustLimit": 14999999,
+    "ustLimit": 14999999.99,
     "vadesizdeKalacak": 1250000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -782,7 +782,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 15000000,
-    "ustLimit": 24999999,
+    "ustLimit": 24999999.99,
     "vadesizdeKalacak": 2000000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -790,7 +790,7 @@
   {
     "banka": "ING Hoş geldin",
     "altLimit": 25000000,
-    "ustLimit": 34999999,
+    "ustLimit": 34999999.99,
     "vadesizdeKalacak": 3000000,
     "yillikBrutOran": 0.39,
     "not": ""
@@ -808,7 +808,7 @@
     "altLimit": 0,
     "ustLimit": 25000,
     "vadesizdeKalacak": 7500,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -816,7 +816,7 @@
     "altLimit": 25000.01,
     "ustLimit": 50000,
     "vadesizdeKalacak": 7500,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -824,7 +824,7 @@
     "altLimit": 50000.01,
     "ustLimit": 100000,
     "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -832,7 +832,7 @@
     "altLimit": 100000.01,
     "ustLimit": 250000,
     "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -840,7 +840,7 @@
     "altLimit": 250000.01,
     "ustLimit": 500000,
     "vadesizdeKalacak": 40000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -848,7 +848,7 @@
     "altLimit": 500000.01,
     "ustLimit": 750000,
     "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -856,7 +856,7 @@
     "altLimit": 750000.01,
     "ustLimit": 1000000,
     "vadesizdeKalacak": 125000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -864,7 +864,7 @@
     "altLimit": 1000000.01,
     "ustLimit": 2000000,
     "vadesizdeKalacak": 200000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -872,7 +872,7 @@
     "altLimit": 2000000.01,
     "ustLimit": 3000000,
     "vadesizdeKalacak": 350000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -880,7 +880,7 @@
     "altLimit": 3000000.01,
     "ustLimit": 4000000,
     "vadesizdeKalacak": 450000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -888,7 +888,7 @@
     "altLimit": 4000000.01,
     "ustLimit": 5000000,
     "vadesizdeKalacak": 600000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -896,7 +896,7 @@
     "altLimit": 5000000.01,
     "ustLimit": 6000000,
     "vadesizdeKalacak": 750000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -904,7 +904,7 @@
     "altLimit": 6000000.01,
     "ustLimit": 7000000,
     "vadesizdeKalacak": 900000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -912,7 +912,7 @@
     "altLimit": 7000000.01,
     "ustLimit": 10000000,
     "vadesizdeKalacak": 1000000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -920,7 +920,7 @@
     "altLimit": 10000000.01,
     "ustLimit": 20000000,
     "vadesizdeKalacak": 1500000,
-    "yillikBrutOran": 0.43,
+    "yillikBrutOran": 0.42,
     "not": "Hoş geldin oranı 100 gün geçerlidir. Yalnızca ilk kez Odeabank müşterisi olanlar için geçerlidir."
   },
   {
@@ -938,13 +938,13 @@
     "vadesizdeKalacak": 0,
     "vadesizHesaplamaTipi": "yuzde",
     "vadesizOran": 10,
-    "yillikBrutOran": 0.385,
+    "yillikBrutOran": 0.38,
     "not": ""
   },
   {
     "banka": "Akbank Serbest Plus Hesap",
     "altLimit": 25000000.01,
-    "ustLimit": 9999999999,
+    "ustLimit": 999999999999999,
     "vadesizdeKalacak": 0,
     "vadesizHesaplamaTipi": "yuzde",
     "vadesizOran": 10,

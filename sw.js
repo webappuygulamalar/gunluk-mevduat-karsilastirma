@@ -1,4 +1,4 @@
-const CACHE_NAME = "gunluk-mevduat-v21";
+const CACHE_NAME = "gunluk-mevduat-v22";
 const APP_SHELL = [
   "./",
   "./index.html",

@@ -34,6 +34,10 @@ const YK_CAMPAIGN_URL = "https://www.yapikredi.com.tr/kampanyalar/detay/253761";
 const MIN_PLAUSIBLE_RATE = 0.03; // %3
 const MAX_PLAUSIBLE_RATE = 1.2; // %120
 const EPS_MONEY = 1; // TL toleransı (yuvarlama)
+// Bant sınırlarında 0,01 TL işlevsel olarak anlamlıdır: bir kuruşluk fark
+// dahi boşluk/çakışma veya yapısal değişikliktir. Vadesizde kalacak tutar
+// için kullanılan 1 TL toleransı alt/üst sınırlara uygulanmamalıdır.
+const EPS_BOUNDARY = 0.001;
 const EPS_RATE = 0.0005; // oran toleransı (yüzde puanı olarak %0.05)
 
 // ---------------------------------------------------------------------------
@@ -256,34 +260,56 @@ export function parseTomBank(html: string): ParseResult {
     });
   }
 
-  // Kaynak sayfa ardışık bantları tam sayı "x-1 TL üst / x TL alt" kalıbıyla
-  // yazıyor (ör. üst=7.499.999, sonraki bandın alt=7.500.000). TOM Bank'ın
-  // yerleşik kuruş-hassasiyetli kuralı (2026-09-08 olayında elle düzeltilen
-  // ilk bant ile aynı desen): ÜST sınır kuruş bazında düşürülür
-  // (next_alt_limit - 0,01); SONRAKİ bandın temiz/yuvarlak alt limiti
-  // DEĞİŞTİRİLMEZ. Bu, Alternatifbank'ın (orada ALT limit yükseltilir)
-  // TERSİ yönde bir normalizasyon — her ikisi de aynı amaca hizmet eder: TL
-  // kuruşlarında bant boşluğu kalmasın. Ham kaynak üst limit metni
-  // ("Üst Limit (kaynak sütunu)") DEĞİŞTİRİLMEDEN raw'da kalır; normalize
-  // gerekçesi ayrıca eklenir. Normalizasyon SADECE ardışık bantlar
-  // arasındaki fark TAM 1 TL olduğunda uygulanır — başka bir boşluk
-  // deseninde dokunulmaz (validateBands bunu ayrıca yakalar, tahmin
-  // üretilmez). Oranlar HER ZAMAN sayfadan ayrıştırılır, sabit kodlanmaz.
+  // TOM Bank resmî sayfası ardışık sınırları kuruş göstermeden iki farklı
+  // biçimde yayımlayabiliyor:
+  //   A) üst=49.999 / sonraki alt=50.000  -> üst 49.999,99 olur
+  //   B) üst=50.000 / sonraki alt=50.001  -> sonraki alt 50.000,01 olur
+  // Her iki biçimde de kaynakta fark tam 1 TL'dir. Yuvarlak binlik sınırın
+  // HANGİ tarafta yazıldığına bakarak yalnızca o tarafa 0,99 TL ekler/çıkarır,
+  // ham kaynak değerlerini raw içinde aynen koruruz. Başka bir desen varsa
+  // tahmin yürütülmez; aşağıdaki açık hata ile tüm parse durur. Oranlar her
+  // zaman sayfadan ayrıştırılır, sabit kodlanmaz.
   bands.sort((a, b) => a.alt_limit - b.alt_limit);
   for (let i = 0; i < bands.length - 1; i++) {
     const cur = bands[i];
     const next = bands[i + 1];
-    const gap = next.alt_limit - cur.ust_limit;
-    if (Math.abs(gap - 1) < 1e-9) {
+    const gap = Math.round((next.alt_limit - cur.ust_limit) * 100) / 100;
+    if (gap === 0.01) continue;
+    if (gap !== 1) {
+      return fail(
+        `TOM Bank bantları kuruş hassasiyetinde güvenle normalize edilemedi: ` +
+        `${cur.ust_limit} TL üst sınırı ile ${next.alt_limit} TL sonraki alt sınırı arasındaki fark ${gap} TL.`,
+      );
+    }
+
+    const upperIsRoundThousand = Math.abs(cur.ust_limit % 1000) < 1e-9;
+    const nextStartsAtRoundThousand = Math.abs(next.alt_limit % 1000) < 1e-9;
+
+    if (nextStartsAtRoundThousand && !upperIsRoundThousand) {
       const rawUst = cur.ust_limit;
-      const normalizedUst = Math.round((next.alt_limit - 0.01) * 100) / 100;
-      cur.ust_limit = normalizedUst;
+      cur.ust_limit = Math.round((next.alt_limit - 0.01) * 100) / 100;
       cur.raw = {
         ...cur.raw,
         raw_source_values: String(rawUst),
-        Normalizasyon: "TL kuruşlarında bant boşluğu oluşmaması için üst sınır +0,99 TL normalize edildi",
+        Normalizasyon: "Kaynak x-1 / x biçiminde: üst sınır +0,99 TL tamamlandı",
       };
+      continue;
     }
+
+    if (upperIsRoundThousand && !nextStartsAtRoundThousand) {
+      const rawAlt = next.alt_limit;
+      next.alt_limit = Math.round((cur.ust_limit + 0.01) * 100) / 100;
+      next.raw = {
+        ...next.raw,
+        raw_source_values: String(rawAlt),
+        Normalizasyon: "Kaynak x / x+1 biçiminde: sonraki alt sınır -0,99 TL tamamlandı",
+      };
+      continue;
+    }
+
+    return fail(
+      `TOM Bank bant sınırı yönü belirsiz: ${cur.ust_limit} TL / ${next.alt_limit} TL — tahmin yürütülmedi.`,
+    );
   }
 
   return { ok: true, bands, rawTierCount: bands.length };
@@ -929,6 +955,8 @@ function parseAlternatifbankVOV(html: string): ParseResult {
 interface IngRawRow {
   alt: number;
   ust: number;
+  rangeRaw: string;
+  normalizationNote?: string;
   vadesiz: number;
   vadesizRaw: string;
   yeniMusteriOran: number;
@@ -987,13 +1015,41 @@ function parseIngRawRows(html: string): { ok: true; rows: IngRawRow[] } | { ok: 
       return { ok: false, error: `Sayısal alan ayrıştırılamadı (satır: "${rangeText}")` };
     }
 
-    rows.push({ alt, ust, vadesiz, vadesizRaw, yeniMusteriOran, yeniMusteriRaw, hosGeldinOran, hosGeldinRaw });
+    rows.push({ alt, ust, rangeRaw: rangeText, vadesiz, vadesizRaw, yeniMusteriOran, yeniMusteriRaw, hosGeldinOran, hosGeldinRaw });
+  }
+
+  // ING resmî tablosu ardışık sınırları tam TL ile yayımlar (ör.
+  // 3.000-9.999 / 10.000-49.999). Uygulama kuruş hassasiyetinde çalıştığı
+  // için bu gösterimi doğrudan kaydetmek 9.999,01-9.999,99 TL aralığında
+  // kapsama boşluğu bırakır. Yalnızca tam 1,00 TL'lik bu bilinen gösterim
+  // kalıbını, önceki bandın üst sınırını sonraki alt limitten 0,01 TL eksiğe
+  // tamamlayarak normalize et. Başka bir boşluk/çakışma varsa tahmin yürütme
+  // ve hiçbir oran önerme.
+  rows.sort((a, b) => a.alt - b.alt);
+  for (let i = 0; i < rows.length - 1; i++) {
+    const current = rows[i];
+    const next = rows[i + 1];
+    const gap = Math.round((next.alt - current.ust) * 100) / 100;
+
+    if (gap === 1) {
+      const oldUst = current.ust;
+      current.ust = Math.round((next.alt - 0.01) * 100) / 100;
+      current.normalizationNote = `Kuruş hassasiyetinde kapsama boşluğu oluşmaması için üst limit ${oldUst.toLocaleString("tr-TR")} TL yerine ${current.ust.toLocaleString("tr-TR", { minimumFractionDigits: 2 })} TL olarak kaydedildi (ham kaynak aralığı: "${current.rangeRaw}").`;
+      continue;
+    }
+
+    if (gap !== 0.01) {
+      return {
+        ok: false,
+        error: `ING bantları kuruş hassasiyetinde bitişik değil: "${current.rangeRaw}" ile "${next.rangeRaw}" arasındaki fark ${gap.toLocaleString("tr-TR")} TL.`,
+      };
+    }
   }
 
   return { ok: true, rows };
 }
 
-function parseIngIlkDefaMusteri(html: string): ParseResult {
+export function parseIngIlkDefaMusteri(html: string): ParseResult {
   const raw = parseIngRawRows(html);
   if (!raw.ok) return fail(raw.error);
 
@@ -1004,7 +1060,12 @@ function parseIngIlkDefaMusteri(html: string): ParseResult {
     vadesizde_kalacak: r.vadesiz,
     vadesiz_hesaplama_tipi: "sabit",
     vadesiz_oran: null,
-    raw: { "Faiz İşletilmeyecek Tutar": r.vadesizRaw, [ING_YENI_MUSTERI_COL]: r.yeniMusteriRaw },
+    raw: {
+      "Tutar Aralığı": r.rangeRaw,
+      "Faiz İşletilmeyecek Tutar": r.vadesizRaw,
+      [ING_YENI_MUSTERI_COL]: r.yeniMusteriRaw,
+      ...(r.normalizationNote ? { "Normalizasyon": r.normalizationNote } : {}),
+    },
     selected_rate_column: ING_YENI_MUSTERI_COL,
     selected_rate_condition: "Yalnızca ING Mobil üzerinden ilk kez ING müşterisi olanlar için geçerli.",
     observed_rate_candidates: [
@@ -1017,7 +1078,7 @@ function parseIngIlkDefaMusteri(html: string): ParseResult {
   return { ok: true, bands, rawTierCount: bands.length };
 }
 
-function parseIngHosGeldin(html: string): ParseResult {
+export function parseIngHosGeldin(html: string): ParseResult {
   const raw = parseIngRawRows(html);
   if (!raw.ok) return fail(raw.error);
 
@@ -1028,7 +1089,12 @@ function parseIngHosGeldin(html: string): ParseResult {
     vadesizde_kalacak: r.vadesiz,
     vadesiz_hesaplama_tipi: "sabit",
     vadesiz_oran: null,
-    raw: { "Faiz İşletilmeyecek Tutar": r.vadesizRaw, [ING_HOSGELDIN_COL]: r.hosGeldinRaw },
+    raw: {
+      "Tutar Aralığı": r.rangeRaw,
+      "Faiz İşletilmeyecek Tutar": r.vadesizRaw,
+      [ING_HOSGELDIN_COL]: r.hosGeldinRaw,
+      ...(r.normalizationNote ? { "Normalizasyon": r.normalizationNote } : {}),
+    },
     selected_rate_column: ING_HOSGELDIN_COL,
     selected_rate_condition: "Genel hoş geldin oranı (ING Mobil'den ilk kez müşteri olma koşulu yok).",
     observed_rate_candidates: [
@@ -1457,7 +1523,7 @@ export function parseQNBKazandiranGunluk(html: string, stored: BankRateRow[]): P
   return { ok: true, bands, rawTierCount: matrixRowEls.length };
 }
 
-const PARSERS: Record<string, (html: string, stored: BankRateRow[]) => ParseResult | Promise<ParseResult>> = {
+export const PARSERS: Record<string, (html: string, stored: BankRateRow[]) => ParseResult | Promise<ParseResult>> = {
   "TOM Bank": parseTomBank,
   "Fibabanka Fonlu Kiraz": parseFibabankaFonluKiraz,
   "Fibabanka Kiraz Hoş Geldin": parseFibabankaKirazHosgeldin,
@@ -1479,7 +1545,7 @@ const PARSERS: Record<string, (html: string, stored: BankRateRow[]) => ParseResu
 // Herhangi biri başarısız olursa parser'ın sonucu güvenilmez sayılır.
 // ---------------------------------------------------------------------------
 
-function validateBands(bands: ParsedBand[], expectedTierCount: number | null, rawTierCount: number): string | null {
+export function validateBands(bands: ParsedBand[], expectedTierCount: number | null, rawTierCount: number): string | null {
   if (bands.length === 0) return "Hiç bant ayrıştırılamadı";
 
   for (const b of bands) {
@@ -1555,8 +1621,8 @@ function parsedBandFromSnapshot(snapshot: unknown): ParsedBand | null {
 }
 
 function bandsEqual(a: ParsedBand, b: ParsedBand): boolean {
-  if (Math.abs(a.alt_limit - b.alt_limit) > EPS_MONEY) return false;
-  if (Math.abs(a.ust_limit - b.ust_limit) > EPS_MONEY) return false;
+  if (Math.abs(a.alt_limit - b.alt_limit) > EPS_BOUNDARY) return false;
+  if (Math.abs(a.ust_limit - b.ust_limit) > EPS_BOUNDARY) return false;
   if (Math.abs(a.yillik_brut_oran - b.yillik_brut_oran) > EPS_RATE) return false;
   if (a.vadesiz_hesaplama_tipi !== b.vadesiz_hesaplama_tipi) return false;
   if (a.vadesiz_hesaplama_tipi === "sabit") {
@@ -1639,7 +1705,7 @@ export function matchStoredBands(bankName: string, stored: BankRateRow[], parsed
   const extraParsed = parsedSorted.filter((b) => !consumedAltKeys.has((Math.round(b.alt_limit * 100) / 100).toFixed(2)));
   const ordinalAltMismatches = storedSorted.reduce<number[]>((indices, storedBand, index) => {
     const parsedBand = parsedSorted[index];
-    if (!parsedBand || Math.abs(Number(storedBand.alt_limit) - parsedBand.alt_limit) > EPS_MONEY) indices.push(index);
+    if (!parsedBand || Math.abs(Number(storedBand.alt_limit) - parsedBand.alt_limit) > EPS_BOUNDARY) indices.push(index);
     return indices;
   }, []);
   const isContinuous = (bands: Array<{ alt_limit: number | string; ust_limit: number | string }>): boolean =>
@@ -1649,7 +1715,7 @@ export function matchStoredBands(bankName: string, stored: BankRateRow[], parsed
       if (!Number.isFinite(alt) || !Number.isFinite(ust) || alt > ust) return false;
       if (index === bands.length - 1) return true;
       const nextAlt = Number(bands[index + 1].alt_limit);
-      return Number.isFinite(nextAlt) && Math.abs(nextAlt - ust - 0.01) <= EPS_MONEY;
+      return Number.isFinite(nextAlt) && Math.abs(nextAlt - ust - 0.01) <= EPS_BOUNDARY;
     });
   const parsedFromVerifiedTomTable = parsedSorted.every((band) => band.source_table_name === TOM_SOURCE_TABLE_NAME);
 
@@ -1664,8 +1730,8 @@ export function matchStoredBands(bankName: string, stored: BankRateRow[], parsed
     unmatchedStored.length === 1 &&
     extraParsed.length === 1 &&
     ordinalAltMismatches.length === 1 &&
-    Math.abs(Number(storedSorted[0].alt_limit) - parsedSorted[0].alt_limit) <= EPS_MONEY &&
-    Math.abs(Number(storedSorted.at(-1)?.ust_limit) - Number(parsedSorted.at(-1)?.ust_limit)) <= EPS_MONEY;
+    Math.abs(Number(storedSorted[0].alt_limit) - parsedSorted[0].alt_limit) <= EPS_BOUNDARY &&
+    Math.abs(Number(storedSorted.at(-1)?.ust_limit) - Number(parsedSorted.at(-1)?.ust_limit)) <= EPS_BOUNDARY;
 
   // TOM Bank 2026-10-21'de 9 satırlı resmî tablonun bant sınırlarını ve
   // vadesizde kalacak tutarlarını topluca yeniledi. Alt-limit anahtarlarının
