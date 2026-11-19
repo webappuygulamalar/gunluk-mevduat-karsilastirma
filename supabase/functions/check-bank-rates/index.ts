@@ -344,27 +344,46 @@ function parseFibaKirazRawRows(html: string): { ok: true; rows: FibaKirazRawRow[
   if (!doc) return { ok: false, error: "HTML ayrıştırılamadı" };
 
   const tables = Array.from(doc.querySelectorAll("table"));
-  const table = tables.find((t) => textOf(t.querySelector("thead")).includes("Fonlu Kiraz Ek Faiz Oranı"));
+  const table = tables.find((t) => {
+    const header = textOf(t.querySelector("thead"));
+    return header.includes("Tutar Aralığı") &&
+      header.includes("Faiz İşletilmeyecek Min. Tutar") &&
+      header.includes("Standart Hoş Geldin Faiz Oranı") &&
+      header.includes("Görüntülü Bankacılığa ve Dijital Kanallara Özel Hoş Geldin Faiz Oranı") &&
+      header.includes("Fonlu Kiraz Ek Faiz Oranı");
+  });
   if (!table) return { ok: false, error: '"Fonlu Kiraz Ek Faiz Oranı" başlıklı tablo bulunamadı — sayfa yapısı değişmiş olabilir' };
 
-  const trs = Array.from(table.querySelectorAll("tbody tr"));
+  // Fibabanka'nın 2026-11 sayfa şablonu başlık tablosunun <tbody>'si içine
+  // ikinci bir <table> yerleştiriyor. Tarayıcı/deno-dom geçersiz iç içe tabloyu
+  // düzeltirken veri satırlarını dış tablo ağacının dışına taşıyabiliyor. TL
+  // sekmesi varsa tüm sekme içinde, eski şablonda ise yalnızca seçilen tabloda
+  // satır aramak iki yapıyı da güvenle destekler. Yalnızca tam 6 doğrudan
+  // TH/TD hücresi olan ve ilk hücresi tutar aralığına benzeyen satırlar alınır;
+  // başka para birimi veya açıklama tablosu sessizce karışamaz.
+  const scope = doc.querySelector('[role="tabpanel"][id="tabpanel-TL"]') ??
+    doc.querySelector("#tabpanel-TL") ?? table;
+  const trs = Array.from(scope.querySelectorAll("tr")).filter((row) => {
+    const cells = Array.from(row.children).filter((child) => child.tagName === "TH" || child.tagName === "TD");
+    return cells.length === 6 && /^\s*[\d.,]+\s*-\s*[\d.,]+/.test(textOf(cells[0]));
+  });
   if (trs.length === 0) return { ok: false, error: "tbody satırı bulunamadı" };
 
   const rows: FibaKirazRawRow[] = [];
   for (const row of trs) {
-    const rangeText = textOf(row.querySelector("th"));
-    const tds = Array.from(row.querySelectorAll("td"));
-    if (tds.length < 5) return { ok: false, error: `Beklenmeyen hücre sayısı: ${tds.length}` };
+    const cells = Array.from(row.children).filter((child) => child.tagName === "TH" || child.tagName === "TD");
+    if (cells.length !== 6) return { ok: false, error: `Beklenmeyen hücre sayısı: ${cells.length}` };
+    const rangeText = textOf(cells[0]);
 
     const rangeMatch = rangeText.match(/^([\d.,]+)\s*-\s*([\d.,]+)/);
     if (!rangeMatch) return { ok: false, error: `Tutar aralığı ayrıştırılamadı: "${rangeText}"` };
     const alt = parseTRMoney(rangeMatch[1]);
     const ust = parseTRMoney(rangeMatch[2]);
 
-    const vadesizRaw = textOf(tds[0]);
-    const standartRaw = textOf(tds[1]);
-    const dijitalRaw = textOf(tds[2]);
-    const fonluEkRaw = textOf(tds[4]);
+    const vadesizRaw = textOf(cells[1]);
+    const standartRaw = textOf(cells[2]);
+    const dijitalRaw = textOf(cells[3]);
+    const fonluEkRaw = textOf(cells[5]);
     const vadesiz = parseTRMoney(vadesizRaw);
     const standartOran = parseTRPercent(standartRaw);
     const dijitalOran = parseTRPercent(dijitalRaw);
@@ -853,16 +872,16 @@ export function parseOdeabankYeniMusteriOksijen(html: string): ParseResult {
 }
 
 // ---------------------------------------------------------------------------
-// Alternatifbank VOV Hesap — yalnızca "VOV Hesap Faiz Tablosu" içindeki TL
+// Alternatifbank VOV Hesap — yalnızca "VOV Hesap Faiz Oranları" içindeki TL
 // satırları (Döviz Cinsi=TL). Sayfa üstündeki tek oranlı reklam kutusu ve
 // USD/EUR/XAU satırları kullanılmaz. Tek aday sütun: "Avantajlı Tanışma
 // Faizi" (max seçimi gerekmiyor, "Standart Faiz Oranı" kullanılmıyor).
 // ---------------------------------------------------------------------------
 
-const ALTBANK_TABLE_NAME = "VOV Hesap Faiz Tablosu";
+const ALTBANK_TABLE_NAME = "VOV Hesap Faiz Oranları";
 const ALTBANK_RATE_COL = "Avantajlı Tanışma Faizi";
 
-function parseAlternatifbankVOV(html: string): ParseResult {
+export function parseAlternatifbankVOV(html: string): ParseResult {
   const doc = new DOMParser().parseFromString(html, "text/html");
   if (!doc) return fail("HTML ayrıştırılamadı");
 
@@ -871,7 +890,7 @@ function parseAlternatifbankVOV(html: string): ParseResult {
     const text = textOf(t);
     return text.includes("Döviz Cinsi") && text.includes("Avantajlı Tanışma Faizi") && text.includes("Vadesiz Hesapta Kalan Tutar");
   });
-  if (!table) return fail('"VOV Hesap Faiz Tablosu" bulunamadı — sayfa yapısı değişmiş olabilir');
+  if (!table) return fail('"VOV Hesap Faiz Oranları" tablosu bulunamadı — sayfa yapısı değişmiş olabilir');
 
   const trs = Array.from(table.querySelectorAll("tbody tr"));
   if (trs.length === 0) return fail("tbody satırı bulunamadı");

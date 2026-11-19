@@ -10,6 +10,7 @@ import {
   parseAkbankSerbestPlus,
   parseFibabankaFonluKiraz,
   parseFibabankaKirazHosgeldin,
+  parseAlternatifbankVOV,
   parseIngHosGeldin,
   parseIngIlkDefaMusteri,
   parseTomBank,
@@ -298,6 +299,41 @@ Deno.test("Fibabanka: 1 TL/0,01 TL dışında yapısal boşluk varsa oran öneri
   assertEquals(fonlu.ok, false);
   if (!hosgeldin.ok) assertStringIncludes(hosgeldin.error ?? "", "bitişik değil");
   if (!fonlu.ok) assertStringIncludes(fonlu.error ?? "", "bitişik değil");
+});
+
+Deno.test("Fibabanka: 2026-11 iç içe tablo şablonunda iki ürün de 12 bandı güvenle okur", async () => {
+  const html = await readFixture("fibabanka_kiraz_nested_table_20261119.html");
+  const hosgeldin = parseFibabankaKirazHosgeldin(html);
+  const fonlu = parseFibabankaFonluKiraz(html);
+
+  assert(hosgeldin.ok, `Hoş Geldin parse hatası: ${!hosgeldin.ok ? hosgeldin.error : ""}`);
+  assert(fonlu.ok, `Fonlu parse hatası: ${!fonlu.ok ? fonlu.error : ""}`);
+  if (!hosgeldin.ok || !fonlu.ok) return;
+
+  assertEquals(hosgeldin.bands.length, 12);
+  assertEquals(fonlu.bands.length, 12);
+  assertEquals(hosgeldin.bands[0].yillik_brut_oran, 0.41);
+  assertEquals(fonlu.bands[0].yillik_brut_oran, 0.42);
+  assertEquals(hosgeldin.bands[0].vadesizde_kalacak, 5000);
+  assertEquals(fonlu.bands[11].vadesizde_kalacak, 1000000);
+  assertEquals(hosgeldin.bands[0].ust_limit, 24999.99);
+  assertEquals(fonlu.bands[10].ust_limit, 7499999.99);
+});
+
+Deno.test("Alternatifbank: yeni bölüm başlığıyla 12 TL bandını okur ve sağlam marker metni bulunur", async () => {
+  const html = await readFixture("alternatifbank_vov_20261119.html");
+  const result = parseAlternatifbankVOV(html);
+
+  assert(markerSearchText(html).includes("Avantajlı Tanışma Faizi"));
+  assertEquals(markerSearchText(html).includes("VOV Hesap Faiz Tablosu"), false);
+  assert(result.ok, `Alternatifbank parse hatası: ${!result.ok ? result.error : ""}`);
+  if (!result.ok) return;
+
+  assertEquals(result.bands.length, 12);
+  assertEquals(result.bands[0].yillik_brut_oran, 0.43);
+  assertEquals(result.bands[1].alt_limit, 250000.01);
+  assertEquals(result.bands[11].alt_limit, 15000000.01);
+  assertEquals(result.bands[11].yillik_brut_oran, 0.4);
 });
 
 // ---------------------------------------------------------------------------
