@@ -322,20 +322,6 @@ function renderEligibleCard(result, rank) {
   node.querySelector(".stat-otuzgun").textContent = result.donemNetGetiri === null
     ? "Limit aşılıyor" : formatTL(result.donemNetGetiri);
 
-  const noteEl = node.querySelector(".bank-note");
-  if (result.not) {
-    noteEl.textContent = result.not;
-    noteEl.hidden = false;
-  }
-
-  const fundNoteEl = node.querySelector(".fund-note");
-  if (result.gerekliFonBakiyesi) {
-    fundNoteEl.textContent = `Bu orandan yararlanmak için en az ${formatWholeTL(
-      result.gerekliFonBakiyesi
-    )} Fiba Portföy TL yatırım fonu bulundurulması gerekir.`;
-    fundNoteEl.hidden = false;
-  }
-
   return node;
 }
 
