@@ -2,10 +2,8 @@
 //
 // Her banka/ürün için resmi kaynak sayfasını (bank_sources.requires_manual_check
 // = false olanlar) çeker, kendi kendine doğrular, mevcut aktif bank_rates ile
-// karşılaştırır. HİÇBİR ZAMAN bank_rates'e doğrudan yazmaz: bir farklılık
-// bulunduğunda yalnızca rate_change_requests'e 'pending' bir talep + evidence
-// ile birlikte rate_check_findings'e bir kayıt ekler — aynen bir editörün admin
-// panelinden yapacağı gibi. Ayrıştırma güvenle doğrulanamazsa (sayfa yapısı
+// karşılaştırır. İki eşleşen resmî okuma sonrası bütün ürünü tek
+// transaction'da servis RPC'siyle yayımlar. Ayrıştırma güvenle doğrulanamazsa (sayfa yapısı
 // değişmiş, sayı makul aralıkta değil, beklenen kademe sayısı tutmuyor vb.)
 // asla tahmini veri üretmez; 'parse_error' olarak işaretler ve mevcut orana
 // dokunmaz. requires_manual_check=true olan kaynaklar hiç fetch edilmez,
@@ -20,6 +18,7 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { DOMParser, type Element } from "jsr:@b-fuze/deno-dom@0.1.48";
+import { parseStandardProduct, STANDARD_PRODUCTS } from "./standard-rates.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -160,6 +159,7 @@ export interface ParsedBand {
   vadesizde_kalacak: number;
   vadesiz_hesaplama_tipi: "sabit" | "yuzde";
   vadesiz_oran: number | null;
+  gerekli_fon_bakiyesi?: number;
   // Kaynak sayfadan ayrıştırılan HAM metin değerleri (normalize edilmeden
   // önce) — admin panelinde "ham kaynak değeri" olarak ayrıca gösterilir.
   // Her parser doldurmak zorunda değil (opsiyonel); doldurmayanlar için
@@ -192,6 +192,7 @@ export function fail(error: string): ParseResult {
 // ---------------------------------------------------------------------------
 
 const TOM_SOURCE_TABLE_NAME = "Günlük Kazandıran Hesap Limitler ve Kâra Katılma Oranları";
+const HADI_BANK_NAME = "Hadi Katılım Bankası";
 const TOM_EXPECTED_TIER_COUNT = 9;
 
 function normalizeTomHeader(raw: string): string {
@@ -328,6 +329,8 @@ interface FibaKirazRawRow {
   dijitalRaw: string;
   fonluEk: number;
   fonluEkRaw: string;
+  fund?: number;
+  minimum?: number;
 }
 
 const FIBA_KIRAZ_TABLE_NAME = "Kiraz Hesap Hoş Geldin Faiz Oranları (2026) — TL";
@@ -344,7 +347,7 @@ function parseFibaKirazRawRows(html: string): { ok: true; rows: FibaKirazRawRow[
   if (!doc) return { ok: false, error: "HTML ayrıştırılamadı" };
 
   const tables = Array.from(doc.querySelectorAll("table"));
-  const table = tables.find((t) => {
+  const rateTables = tables.filter((t) => {
     const header = textOf(t.querySelector("thead"));
     return header.includes("Tutar Aralığı") &&
       header.includes("Faiz İşletilmeyecek Min. Tutar") &&
@@ -352,7 +355,8 @@ function parseFibaKirazRawRows(html: string): { ok: true; rows: FibaKirazRawRow[
       header.includes("Görüntülü Bankacılığa ve Dijital Kanallara Özel Hoş Geldin Faiz Oranı") &&
       header.includes("Fonlu Kiraz Ek Faiz Oranı");
   });
-  if (!table) return { ok: false, error: '"Fonlu Kiraz Ek Faiz Oranı" başlıklı tablo bulunamadı — sayfa yapısı değişmiş olabilir' };
+  if (rateTables.length !== 1) return { ok: false, error: '"Fonlu Kiraz Ek Faiz Oranı" başlıklı TL tablosu tekil olarak doğrulanamadı.' };
+  const table = rateTables[0];
 
   // Fibabanka'nın 2026-11 sayfa şablonu başlık tablosunun <tbody>'si içine
   // ikinci bir <table> yerleştiriyor. Tarayıcı/deno-dom geçersiz iç içe tabloyu
@@ -436,6 +440,57 @@ function parseFibaKirazRawRows(html: string): { ok: true; rows: FibaKirazRawRow[
     }
   }
 
+  // Yeni tabloda fon tutarı ayrı bir resmî TL tablosunda. Her satırı
+  // aralık, vadesiz tutar ve ek faiz üzerinden doğrula; sıra ile eşleme.
+  if (rows.length === 13) {
+    const fundTables = tables.filter((t) => {
+      const header = textOf(t.querySelector("thead") ?? t.querySelector("tr"));
+      return header.includes("Yatırım Fonu Bakiyesi (TL)") && header.includes("Fonlu Kiraz Ek Faiz Oranı") &&
+        header.includes("Vadeli Tutar Aralığı") && header.includes("Faiz İşletilmeyecek");
+    });
+    if (fundTables.length !== 1) return { ok: false, error: "Fibabanka TL fon tablosu tekil olarak doğrulanamadı." };
+    const fundByAlt = new Map<number, { upper: number; idle: number; fund: number; extra: number }>();
+    for (const tr of fundTables[0].querySelectorAll("tbody tr")) {
+      const cells = Array.from(tr.children).filter((el) => el.tagName === "TD");
+      if (cells.length === 0 && tr.querySelector("th")) continue;
+      const range = textOf(cells[0]).match(/^([\d.,]+)\s*-\s*([\d.,]+)\s*(?:TL)?$/i);
+      if (cells.length !== 4 || !range) return { ok: false, error: "Fibabanka fon tablosunda beklenmeyen satır." };
+      const alt = parseTRMoney(range[1]);
+      const upper = parseTRMoney(range[2]);
+      const idle = parseTRMoney(textOf(cells[1]));
+      const fund = parseTRMoney(textOf(cells[2]));
+      const extra = parseTRPercent(textOf(cells[3]));
+      if (alt === null || upper === null || idle === null || fund === null || fund <= 0 || extra === null || fundByAlt.has(alt)) {
+        return { ok: false, error: "Fibabanka fon tablosunda eksik veya mükerrer değer." };
+      }
+      fundByAlt.set(alt, { upper, idle, fund, extra });
+    }
+    if (fundByAlt.size !== rows.length) return { ok: false, error: "Fibabanka TL ve fon tablolarının bant sayıları farklı." };
+    for (const row of rows) {
+      const fund = fundByAlt.get(row.alt);
+      const rawUpper = parseTRMoney(row.rangeRaw.match(/^([\d.,]+)\s*-\s*([\d.,]+)/)?.[2] ?? "");
+      if (!fund || fund.upper !== rawUpper || fund.idle !== row.vadesiz || fund.extra !== row.fonluEk) {
+        return { ok: false, error: `Fibabanka fon tablosu ana bantla uyuşmuyor: ${row.rangeRaw}` };
+      }
+      row.fund = fund.fund;
+    }
+    const minimums = Array.from(doc.querySelectorAll("li, p"))
+      .filter((el) => !el.querySelector("li, p"))
+      .map((el) => textOf(el).match(/^TL Kiraz Hesap['’]ınızdan faiz kazanabilmek için hesapta minimum ([\d.,]+) TL bulunması gerekir\.?$/i)?.[1])
+      .filter((v): v is string => v !== undefined)
+      .map(parseTRMoney);
+    const minimum = minimums[0];
+    const first = rows[0];
+    if (minimum == null || minimums.some((item) => item !== minimum) ||
+        minimum < first.alt || minimum > first.ust || first.vadesiz >= minimum) {
+      return { ok: false, error: "Fibabanka'nın asgari toplam bakiye koşulu güvenle doğrulanamadı." };
+    }
+    // Faiz tablosu satırı daha aşağıdan başlasa bile açık asgari hesap
+    // bakiyesinin altında getiri göstermiyoruz.
+    first.alt = minimum;
+    first.minimum = minimum;
+  }
+
   return { ok: true, rows };
 }
 
@@ -450,8 +505,11 @@ export function parseFibabankaFonluKiraz(html: string): ParseResult {
     vadesizde_kalacak: r.vadesiz,
     vadesiz_hesaplama_tipi: "sabit",
     vadesiz_oran: null,
+    ...(r.fund !== undefined ? { gerekli_fon_bakiyesi: r.fund } : {}),
     raw: {
       "Kaynak tutar aralığı": r.rangeRaw,
+      ...(r.minimum !== undefined ? { "Asgari toplam hesap bakiyesi": `${r.minimum} TL (banka dipnotu)` } : {}),
+      ...(r.fund !== undefined ? { "Gerekli fon bakiyesi": `${r.fund} TL` } : {}),
       "Faiz İşletilmeyecek Min. Tutar": r.vadesizRaw,
       [FIBA_KIRAZ_DIJITAL_COL]: r.dijitalRaw,
       "Fonlu Kiraz Ek Faiz Oranı": r.fonluEkRaw,
@@ -490,6 +548,7 @@ export function parseFibabankaKirazHosgeldin(html: string): ParseResult {
       vadesiz_oran: null,
       raw: {
         "Kaynak tutar aralığı": r.rangeRaw,
+        ...(r.minimum !== undefined ? { "Asgari toplam hesap bakiyesi": `${r.minimum} TL (banka dipnotu)` } : {}),
         "Faiz İşletilmeyecek Min. Tutar": r.vadesizRaw,
         [winningColumn]: winningRaw,
         ...(r.normalizedUpperBound
@@ -707,7 +766,16 @@ function normalizeOdeaHeader(raw: string): string {
     .trim();
 }
 
-function parseOdeabankRawRows(html: string): { ok: true; rows: OdeabankRawRow[] } | { ok: false; error: string } {
+function odeaTableDate(heading: string): string | null | undefined {
+  const match = normalizeOdeaHeader(heading).match(/^Oksijen Hesap\s*[-–—]\s*TL(?:\s*\((\d{2})\.(\d{2})\.(\d{4})\))?$/i);
+  if (!match) return undefined;
+  if (!match[1]) return null; // yürürlük tarihi yazılmayan ana tablo
+  const iso = `${match[3]}-${match[2]}-${match[1]}`;
+  const date = new Date(`${iso}T00:00:00Z`);
+  return Number.isFinite(+date) && date.toISOString().slice(0, 10) === iso ? iso : undefined;
+}
+
+function parseOdeabankRawRows(html: string, now: Date): { ok: true; rows: OdeabankRawRow[]; effectiveDate: string | null } | { ok: false; error: string } {
   const doc = new DOMParser().parseFromString(html, "text/html");
   if (!doc) return { ok: false, error: "HTML ayrıştırılamadı" };
 
@@ -718,13 +786,20 @@ function parseOdeabankRawRows(html: string): { ok: true; rows: OdeabankRawRow[] 
   // Aralığı" / "EUR-Tutar Aralığı", "TL-Tutar Aralığı" DEĞİL) bu isim
   // eşleşmesiyle zaten elenir; ayrıca gövde metninde "USD"/"EUR" birim
   // ibaresi geçen tablolar ikinci bir güvenlik katmanı olarak da reddedilir.
-  const allTables = Array.from(doc.querySelectorAll("table"));
-  interface Candidate { table: Element; headerIndex: Map<string, number>; rowCount: number; }
+  interface Candidate {
+    table: Element;
+    headerIndex: Map<string, number>;
+    rowCount: number;
+    effectiveDate: string | null | undefined;
+  }
   const headerMatches: Candidate[] = [];
-  const rejectedForCurrency: Element[] = [];
-  const rejectedForRowCount: { table: Element; rowCount: number }[] = [];
+  let heading = "";
 
-  for (const table of allTables) {
+  for (const table of doc.querySelectorAll("h1,h2,h3,h4,h5,h6,table")) {
+    if (table.tagName !== "TABLE") {
+      heading = textOf(table);
+      continue;
+    }
     let headerCells = Array.from(table.querySelectorAll("thead th"));
     if (headerCells.length === 0) headerCells = Array.from(table.querySelectorAll("tr:first-child th"));
     if (headerCells.length === 0) continue;
@@ -735,40 +810,42 @@ function parseOdeabankRawRows(html: string): { ok: true; rows: OdeabankRawRow[] 
     const hasAllRequired = ODEA_REQUIRED_HEADERS.every((h) => headerIndex.has(h));
     if (!hasAllRequired) continue;
 
-    if (/\bUSD\b|\bEUR\b/.test(textOf(table))) {
-      rejectedForCurrency.push(table);
-      continue;
-    }
+    if (/\bUSD\b|\bEUR\b/.test(textOf(table))) continue;
 
     const rowCount = table.querySelectorAll("tbody tr").length;
-    if (rowCount !== ODEA_EXPECTED_ROW_COUNT) {
-      rejectedForRowCount.push({ table, rowCount });
-      continue;
+    const effectiveDate = odeaTableDate(heading);
+    if (effectiveDate === undefined && /^Oksijen Hesap\s*[-–—]\s*TL\b/i.test(normalizeOdeaHeader(heading))) {
+      return { ok: false, error: "Odeabank TL tablosundaki yürürlük tarihi okunamadı." };
     }
-
-    headerMatches.push({ table, headerIndex, rowCount });
+    headerMatches.push({ table, headerIndex, rowCount, effectiveDate });
   }
 
   if (headerMatches.length === 0) {
-    if (rejectedForRowCount.length > 0) {
-      return {
-        ok: false,
-        error: `Gerekli 6 başlığa sahip TL tablosu bulundu ama satır sayısı ${ODEA_EXPECTED_ROW_COUNT} değil (bulunan: ${rejectedForRowCount.map((r) => r.rowCount).join(", ")}) — sayfa yapısı değişmiş olabilir`,
-      };
-    }
     return {
       ok: false,
       error: `"${ODEA_TABLE_NAME}" tablosu bulunamadı — gerekli 6 başlığın tamamına (${ODEA_REQUIRED_HEADERS.join(", ")}) sahip bir TL tablosu yok. Sayfa yapısı değişmiş olabilir.`,
     };
   }
-  if (headerMatches.length > 1) {
+  if (headerMatches.length > 1 && (
+    headerMatches.some((entry) => entry.effectiveDate === undefined) ||
+    new Set(headerMatches.map((entry) => entry.effectiveDate)).size !== headerMatches.length
+  )) {
     return {
       ok: false,
-      error: `Birden fazla tablo TL tablosu kriterlerini (gerekli başlıklar + ${ODEA_EXPECTED_ROW_COUNT} satır) sağlıyor (${headerMatches.length} aday) — güvenle seçilemiyor, tahmin yürütülmedi.`,
+      error: `Birden fazla tablo TL tablosu kriterlerini sağlıyor (${headerMatches.length} aday) ancak yürürlük tarihleri tekil ve açık değil.`,
     };
   }
 
-  const { table, headerIndex } = headerMatches[0];
+  // Tarih karşılaştırması UTC değil, bankanın Türkiye takvimine göre.
+  const localDate = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Istanbul", year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+  const eligible = headerMatches
+    .filter((entry) => !entry.effectiveDate || entry.effectiveDate <= localDate)
+    .sort((a, b) => (b.effectiveDate ?? "").localeCompare(a.effectiveDate ?? ""));
+  if (!eligible[0]) return { ok: false, error: "Yürürlüğe girmiş Odeabank TL tablosu bulunamadı." };
+  const { table, headerIndex, rowCount, effectiveDate } = eligible[0];
+  if (rowCount !== ODEA_EXPECTED_ROW_COUNT) {
+    return { ok: false, error: `Geçerli TL tablosunun satır sayısı ${ODEA_EXPECTED_ROW_COUNT} değil (bulunan: ${rowCount}).` };
+  }
   const idxTutar = headerIndex.get("TL-Tutar Aralığı")!;
   const idxVadesiz = headerIndex.get("Vadesiz Alt Limit")!;
   const idxHosGeldin = headerIndex.get(ODEA_HOSGELDIN_COL)!;
@@ -828,7 +905,7 @@ function parseOdeabankRawRows(html: string): { ok: true; rows: OdeabankRawRow[] 
     }
   }
 
-  return { ok: true, rows };
+  return { ok: true, rows, effectiveDate: effectiveDate ?? null };
 }
 
 // "Odeabank Oksijen Hoş Geldin" kullanıcı kararıyla pasifleştirildi (bkz.
@@ -841,8 +918,8 @@ function parseOdeabankRawRows(html: string): { ok: true; rows: OdeabankRawRow[] 
 // koşul, o satırda sayısal olarak hangi sütun (Hoş Geldin mi Yeni Müşteriye
 // Özel mi) daha yüksek çıkarsa çıksın SABİTTİR — ürünün eligibility'si,
 // "en yüksek aday oranı seç" karşılaştırma politikasından bağımsızdır.
-export function parseOdeabankYeniMusteriOksijen(html: string): ParseResult {
-  const raw = parseOdeabankRawRows(html);
+export function parseOdeabankYeniMusteriOksijen(html: string, now = new Date()): ParseResult {
+  const raw = parseOdeabankRawRows(html, now);
   if (!raw.ok) return fail(raw.error);
 
   const bands: ParsedBand[] = raw.rows.map((r) => {
@@ -857,7 +934,11 @@ export function parseOdeabankYeniMusteriOksijen(html: string): ParseResult {
       vadesizde_kalacak: r.vadesiz,
       vadesiz_hesaplama_tipi: "sabit",
       vadesiz_oran: null,
-      raw: { "Vadesiz Alt Limit": r.vadesizRaw, [winningColumn]: winningRaw },
+      raw: {
+        "Vadesiz Alt Limit": r.vadesizRaw,
+        [winningColumn]: winningRaw,
+        ...(raw.effectiveDate ? { "Tablo yürürlük tarihi": raw.effectiveDate } : {}),
+      },
       selected_rate_column: winningColumn,
       selected_rate_condition: "Yalnızca ilk kez Odeabank müşterisi olanlar için geçerli.",
       observed_rate_candidates: [
@@ -886,11 +967,16 @@ export function parseAlternatifbankVOV(html: string): ParseResult {
   if (!doc) return fail("HTML ayrıştırılamadı");
 
   const tables = Array.from(doc.querySelectorAll("table"));
-  const table = tables.find((t) => {
-    const text = textOf(t);
-    return text.includes("Döviz Cinsi") && text.includes("Avantajlı Tanışma Faizi") && text.includes("Vadesiz Hesapta Kalan Tutar");
+  const candidates = tables.flatMap((table) => {
+    const head = table.querySelector("thead") ?? table.querySelector("tr");
+    if (!head) return [];
+    const headers = Array.from(head.querySelectorAll("th,td"), (cell) => textOf(cell).replace(/\*+$/, "").trim());
+    const selected = ["Döviz Cinsi", "Tutar Aralığı", ALTBANK_RATE_COL, "Vadesiz Hesapta Kalan Tutar"];
+    return selected.every((label) => headers.filter((h) => h === label).length === 1)
+      ? [{ table, indices: selected.map((label) => headers.indexOf(label)) }] : [];
   });
-  if (!table) return fail('"VOV Hesap Faiz Oranları" tablosu bulunamadı — sayfa yapısı değişmiş olabilir');
+  if (candidates.length !== 1) return fail('"VOV Hesap Faiz Oranları" tablosu tekil olarak doğrulanamadı.');
+  const { table, indices: [currencyIndex, rangeIndex, interestIndex, idleIndex] } = candidates[0];
 
   const trs = Array.from(table.querySelectorAll("tbody tr"));
   if (trs.length === 0) return fail("tbody satırı bulunamadı");
@@ -898,19 +984,17 @@ export function parseAlternatifbankVOV(html: string): ParseResult {
   const bands: ParsedBand[] = [];
   for (const row of trs) {
     const tds = Array.from(row.querySelectorAll("td"));
-    if (tds.length < 5) continue; // başlık satırı veya beklenmeyen satır, atla
-
-    const currency = textOf(tds[0]);
+    const currency = textOf(tds[currencyIndex]);
     if (currency !== "TL") continue; // yalnızca TL satırları (USD/EUR/XAU alınmaz)
 
-    const rangeText = textOf(tds[1]);
+    const rangeText = textOf(tds[rangeIndex]);
     const rangeMatch = rangeText.match(/^([\d.,]+)\s*-\s*(üzeri|[\d.,]+)$/i);
     if (!rangeMatch) return fail(`Tutar aralığı ayrıştırılamadı: "${rangeText}"`);
     const alt = parseTRMoney(rangeMatch[1]);
     const ust = /^üzeri$/i.test(rangeMatch[2]) ? 9999999999 : parseTRMoney(rangeMatch[2]);
 
-    const rateRaw = textOf(tds[2]);
-    const vadesizRaw = textOf(tds[4]);
+    const rateRaw = textOf(tds[interestIndex]);
+    const vadesizRaw = textOf(tds[idleIndex]);
     const rate = parseTRPercent(rateRaw);
     const vadesiz = parseTRMoney(vadesizRaw);
 
@@ -987,18 +1071,28 @@ interface IngRawRow {
 const ING_TABLE_NAME = "Turuncu Hesap faiz oranları nedir? — TL";
 const ING_YENI_MUSTERI_COL = "ING Mobil'den Yeni Müşterilere Özel";
 const ING_HOSGELDIN_COL = "Hoş Geldin Faizi";
+const ING_EXPECTED_TIER_COUNT = 14;
 
 function parseIngRawRows(html: string): { ok: true; rows: IngRawRow[] } | { ok: false; error: string } {
   const doc = new DOMParser().parseFromString(html, "text/html");
   if (!doc) return { ok: false, error: "HTML ayrıştırılamadı" };
 
-  const table = doc.querySelector("table.rate-table");
-  if (!table) return { ok: false, error: "table.rate-table bulunamadı — sayfa yapısı değişmiş olabilir" };
-
-  const headerText = textOf(table.querySelector("thead"));
-  if (!headerText.includes("Yeni Müşterilere") || !headerText.includes("Hoş Geldin Faizi")) {
-    return { ok: false, error: `Tablo başlıkları beklenenden farklı: "${headerText}"` };
+  const candidates = Array.from(doc.querySelectorAll("table.rate-table")).filter((candidate) => {
+    const header = textOf(candidate.querySelector("thead"));
+    return header.includes("Türk Lirası Bakiye") &&
+      header.includes("Faiz İşletilmeyecek Tutar") &&
+      header.includes("Yeni Müşterilere") &&
+      header.includes("Hoş Geldin Faizi");
+  });
+  if (candidates.length !== 1) {
+    return {
+      ok: false,
+      error: candidates.length === 0
+        ? "Beklenen başlıkları taşıyan table.rate-table bulunamadı — sayfa yapısı değişmiş olabilir"
+        : `Beklenen başlıkları taşıyan birden fazla ING tablosu bulundu (${candidates.length})`,
+    };
   }
+  const table = candidates[0];
 
   const trs = Array.from(table.querySelectorAll("tbody tr"));
   if (trs.length === 0) return { ok: false, error: "tbody satırı bulunamadı" };
@@ -1402,16 +1496,27 @@ export function parseQNBKazandiranGunluk(html: string, stored: BankRateRow[]): P
     }
   }
 
-  // 1) Asıl kaynak: "Tanışma Ve Tanışma Sonrası Devam Faizi" matrisi —
-  //    kendi thead'inde "Tutar", "1-45" ve "46-91" geçen tablo (isimle
-  //    bulunur). Bu tabloda Kazananlar Kulübü sütunu YOKTUR.
-  const matrixTable = tables.find((t) => {
-    const h = textOf(t.querySelector("thead"));
-    return h.includes("Tutar") && h.includes("1-45") && h.includes("46-91");
+  // Devam faizi 46-91 tek sütun veya 46-60/61-91 olarak yayımlanabiliyor.
+  // Oran yalnızca tekil, adı tam eşleşen 1-45 Gün sütunundan alınır.
+  const matrixCandidates = tables.flatMap((table) => {
+    const head = table.querySelector("thead");
+    if (!head) return [];
+    const headers = Array.from(head.querySelectorAll("th, td"), (cell) =>
+      textOf(cell).replace(/[–—−]/g, "-").replace(/\s*-\s*/g, "-"));
+    if (headers.some((h) => /Kazananlar Kulübü|QNB Plus/i.test(h)) ||
+        new Set(headers).size !== headers.length) return [];
+    const amountIndex = headers.indexOf("Tutar");
+    const rateIndex = headers.indexOf("1-45 Gün");
+    const continuation = headers.includes("46-91 Gün") ||
+      (headers.includes("46-60 Gün") && headers.includes("61-91 Gün"));
+    return amountIndex >= 0 && rateIndex >= 0 && continuation ? [{ table, amountIndex, rateIndex }] : [];
   });
-  if (!matrixTable) {
-    return fail(`"${QNB_MATRIX_TABLE_NAME}" tablosu bulunamadı — sayfa yapısı değişmiş olabilir`);
+  if (matrixCandidates.length !== 1) {
+    return fail(matrixCandidates.length
+      ? `"${QNB_MATRIX_TABLE_NAME}" için birden fazla aday tablo bulundu`
+      : `"${QNB_MATRIX_TABLE_NAME}" tablosu bulunamadı — sayfa yapısı değişmiş olabilir`);
   }
+  const { table: matrixTable, amountIndex, rateIndex } = matrixCandidates[0];
   const matrixRowEls = Array.from(matrixTable.querySelectorAll("tbody tr"));
   if (matrixRowEls.length !== QNB_EXPECTED_MATRIX_ROW_COUNT) {
     return fail(
@@ -1422,8 +1527,8 @@ export function parseQNBKazandiranGunluk(html: string, stored: BankRateRow[]): P
   interface MatrixRow { altRaw: string; alt: number | null; rateRaw: string; rate: number | null; }
   const matrixRows: MatrixRow[] = matrixRowEls.map((row) => {
     const cells = Array.from(row.querySelectorAll("td"));
-    const altRaw = cells[0] ? textOf(cells[0]) : "";
-    const rateRaw = cells[1] ? textOf(cells[1]) : "";
+    const altRaw = textOf(cells[amountIndex]);
+    const rateRaw = textOf(cells[rateIndex]);
     // Yalnızca aralığın BAŞLANGIÇ değeri kullanılır — sayfada bilinen bazı
     // satırların BİTİŞ değerinde yazım hatası var (ör. "499,99.99"), ama
     // eşleştirme için başlangıç değeri yeterli ve bu belirli hatalardan
@@ -1543,6 +1648,11 @@ export function parseQNBKazandiranGunluk(html: string, stored: BankRateRow[]): P
 }
 
 export const PARSERS: Record<string, (html: string, stored: BankRateRow[]) => ParseResult | Promise<ParseResult>> = {
+  ...Object.fromEntries(STANDARD_PRODUCTS.map(({ name }) => [
+    name,
+    (html: string) => parseStandardProduct(name, html),
+  ])),
+  [HADI_BANK_NAME]: parseTomBank,
   "TOM Bank": parseTomBank,
   "Fibabanka Fonlu Kiraz": parseFibabankaFonluKiraz,
   "Fibabanka Kiraz Hoş Geldin": parseFibabankaKirazHosgeldin,
@@ -1550,8 +1660,8 @@ export const PARSERS: Record<string, (html: string, stored: BankRateRow[]) => Pa
   // "Odeabank Oksijen Hoş Geldin" pasif (is_enabled=false) — bank_sources
   // sorgusu zaten atlıyor, ama eşleme ileride yeniden etkinleştirilirse
   // hazır olsun diye duruyor.
-  "Odeabank Oksijen Hoş Geldin": parseOdeabankYeniMusteriOksijen,
-  "Odeabank Yeni Müşteriye Özel Oksijen": parseOdeabankYeniMusteriOksijen,
+  "Odeabank Oksijen Hoş Geldin": (html) => parseOdeabankYeniMusteriOksijen(html),
+  "Odeabank Yeni Müşteriye Özel Oksijen": (html) => parseOdeabankYeniMusteriOksijen(html),
   "Alternatifbank": parseAlternatifbankVOV,
   "ING ilk defa müşteri kampanyası": parseIngIlkDefaMusteri,
   "ING Hoş geldin": parseIngHosGeldin,
@@ -1697,12 +1807,12 @@ function bankRateAsParsed(band: BankRateRow): ParsedBand {
   };
 }
 
-// Normal akışta bantlar alt_limit ile birebir eşleştirilir. TOM Bank resmî
-// tablosu 2026-10-19'da tek sınırı, 2026-10-21'de ise 9 kademenin tamamını
-// yeniden düzenledi. Yalnızca bu ürün ve doğrulanmış TOM tablo başlıkları
-// için, aşağıdaki sıkı korumalar altında satır sırası kademe kimliği olarak
-// kullanılabilir. Koşullardan biri bozulursa tahmin yürütülmez ve parse_error
-// üretilir; değişiklikler hiçbir zaman kendiliğinden onaylanmaz.
+// Normal akışta bantlar alt_limit ile birebir eşleştirilir. TOM Bank ve ING
+// zaman zaman resmî kademelerin tamamını yeniden düzenliyor. Yalnızca aşağıda
+// açıkça izin verilen ürünler ve doğrulanmış resmî tablo başlıkları için, sıkı
+// korumalar altında satır sırası kademe kimliği olarak kullanılabilir.
+// Koşullardan biri bozulursa tahmin yürütülmez ve parse_error üretilir;
+// değişiklikler hiçbir zaman kendiliğinden onaylanmaz.
 export function matchStoredBands(bankName: string, stored: BankRateRow[], parsed: ParsedBand[]): BandMatchResult {
   const storedSorted = [...stored].sort((a, b) => Number(a.alt_limit) - Number(b.alt_limit));
   const parsedSorted = [...parsed].sort((a, b) => a.alt_limit - b.alt_limit);
@@ -1737,13 +1847,16 @@ export function matchStoredBands(bankName: string, stored: BankRateRow[], parsed
       return Number.isFinite(nextAlt) && Math.abs(nextAlt - ust - 0.01) <= EPS_BOUNDARY;
     });
   const parsedFromVerifiedTomTable = parsedSorted.every((band) => band.source_table_name === TOM_SOURCE_TABLE_NAME);
+  const isIngProduct = bankName === "ING Hoş geldin" || bankName === "ING ilk defa müşteri kampanyası";
+  const parsedFromVerifiedIngTable = parsedSorted.every((band) => band.source_table_name === ING_TABLE_NAME);
 
   if (unmatchedStored.length === 0 && extraParsed.length === 0 && storedSorted.length === parsedSorted.length) {
     return { ok: true, pairs, structuralChange: false };
   }
 
+  const isHadiBank = bankName === HADI_BANK_NAME || bankName === "TOM Bank";
   const tomSafeOrdinalChange =
-    bankName === "TOM Bank" &&
+    isHadiBank &&
     storedSorted.length === parsedSorted.length &&
     storedSorted.length >= 2 &&
     unmatchedStored.length === 1 &&
@@ -1763,7 +1876,7 @@ export function matchStoredBands(bankName: string, stored: BankRateRow[], parsed
   // Onay yine otomatik verilmez; dokuz öneri admin toplu onayına gider ve
   // approve_rate_changes_bulk nihai bant kümesini atomik doğrular.
   const tomVerifiedFullTableReplacement =
-    bankName === "TOM Bank" &&
+    isHadiBank &&
     storedSorted.length === TOM_EXPECTED_TIER_COUNT &&
     parsedSorted.length === TOM_EXPECTED_TIER_COUNT &&
     unmatchedStored.length > 1 &&
@@ -1773,10 +1886,32 @@ export function matchStoredBands(bankName: string, stored: BankRateRow[], parsed
     isContinuous(storedSorted) &&
     isContinuous(parsedSorted);
 
-  if (tomSafeOrdinalChange || tomVerifiedFullTableReplacement) {
-    const matchDescription = tomVerifiedFullTableReplacement
-      ? "TOM Bank resmî 9 bant tablosundaki bütünsel yapı değişikliği, doğrulanmış satır sırasına göre eşleştirildi"
-      : "TOM Bank resmî tablosundaki tek sınır değişikliği, doğrulanmış satır sırasına göre eşleştirildi";
+  // ING 2026-11-24'te 14 satırlı resmî tablosunun tutar kademelerini topluca
+  // yeniledi (ör. 3.000-9.999 / 10.000-49.999 yerine 5.000-49.999; ayrıca
+  // üst kademelerde 3M ve 20M sınırları eklendi). Alt-limit anahtarları artık
+  // birebir eşleşmese de iki ürün aynı doğrulanmış TL tablosunu kullanıyor.
+  // Yalnızca TAM 14 satır, tekil/doğrulanmış kaynak adı, iki tarafta da 0,01
+  // TL kesintisiz yapı ve aynı sayıda sıra-konumu farkı varsa satır sırası
+  // eşleştirilir. Öneriler yine admin toplu onayına gider; atomik onay RPC'si
+  // nihai bant kümesini tek transaction sonunda doğrular.
+  const ingVerifiedFullTableReplacement =
+    isIngProduct &&
+    storedSorted.length === ING_EXPECTED_TIER_COUNT &&
+    parsedSorted.length === ING_EXPECTED_TIER_COUNT &&
+    unmatchedStored.length > 1 &&
+    unmatchedStored.length === extraParsed.length &&
+    ordinalAltMismatches.length > 1 &&
+    parsedFromVerifiedIngTable &&
+    isContinuous(storedSorted) &&
+    isContinuous(parsedSorted) &&
+    Math.abs(Number(storedSorted.at(-1)?.ust_limit) - Number(parsedSorted.at(-1)?.ust_limit)) <= EPS_BOUNDARY;
+
+  if (tomSafeOrdinalChange || tomVerifiedFullTableReplacement || ingVerifiedFullTableReplacement) {
+    const matchDescription = ingVerifiedFullTableReplacement
+      ? "ING resmî 14 bant tablosundaki bütünsel yapı değişikliği, doğrulanmış satır sırasına göre eşleştirildi"
+      : tomVerifiedFullTableReplacement
+      ? `${bankName} resmî 9 bant tablosundaki bütünsel yapı değişikliği, doğrulanmış satır sırasına göre eşleştirildi`
+      : `${bankName} resmî tablosundaki tek sınır değişikliği, doğrulanmış satır sırasına göre eşleştirildi`;
     return {
       ok: true,
       structuralChange: true,
@@ -1809,20 +1944,102 @@ export function matchStoredBands(bankName: string, stored: BankRateRow[], parsed
   };
 }
 
-async function fetchSourcePage(url: string): Promise<{ ok: true; html: string } | { ok: false; error: string }> {
+type SourceRead = { ok: true; html: string } | { ok: false; error: string };
+type SourceReadAttempt = SourceRead | { ok: false; error: string; transient: boolean; retryAfterMs?: number; status?: number };
+const FIBABANKA_KIRAZ_URL = "https://www.fibabanka.com.tr/mevduat/kiraz-hesap-hos-geldin-faizi";
+const SOURCE_RETRY_DELAYS_MS = [400, 1200];
+const SOURCE_READ_BUDGET_MS = 24_000;
+const SOURCE_REDIRECTS = new Set([301, 302, 303, 307, 308]);
+
+export async function fetchSourcePage(
+  url: string,
+  fresh = false,
+  dependencies = {
+    request: fetch,
+    sleep: (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)),
+    now: Date.now,
+  },
+): Promise<SourceRead> {
+  let original: URL;
   try {
-    const res = await fetch(url, {
-      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (compatible; GunlukMevduatRateCheck/1.0; +https://webappuygulamalar.github.io/gunluk-mevduat-karsilastirma/)",
-      },
-    });
-    if (!res.ok) return { ok: false, error: `HTTP ${res.status}` };
-    return { ok: true, html: await res.text() };
-  } catch (err) {
-    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+    original = new URL(url);
+  } catch {
+    return { ok: false, error: "Geçersiz resmî kaynak adresi." };
   }
+  const host = (u: URL) => u.hostname.replace(/^www\./, "");
+  const allowed = (u: URL) => u.protocol === "https:" && !u.port && !u.username && !u.password && host(u) === host(original);
+  if (!allowed(original)) return { ok: false, error: "Resmî kaynak güvenli bir HTTPS adresi değil." };
+
+  const deadline = dependencies.now() + SOURCE_READ_BUDGET_MS;
+  const headers = {
+    ...(fresh ? { "Cache-Control": "no-cache", "Pragma": "no-cache" } : {}),
+    "User-Agent":
+      "Mozilla/5.0 (compatible; GunlukMevduatRateCheck/1.0; +https://webappuygulamalar.github.io/gunluk-mevduat-karsilastirma/)",
+  };
+  const readOnce = async (start: URL): Promise<SourceReadAttempt> => {
+    const remainingMs = deadline - dependencies.now();
+    if (remainingMs <= 0) return { ok: false, error: "Kaynak okuma süresi doldu.", transient: false };
+    const signal = AbortSignal.timeout(Math.min(FETCH_TIMEOUT_MS, remainingMs));
+    let address = start;
+    try {
+      for (let hops = 0; hops <= 3; hops++) {
+        const res = await dependencies.request(address, { signal, headers, redirect: "manual" });
+        if (SOURCE_REDIRECTS.has(res.status)) {
+          const location = res.headers.get("location");
+          await res.body?.cancel();
+          if (!location || hops === 3) return { ok: false, error: "Resmî kaynak yönlendirmesi tamamlanamadı.", transient: false };
+          const destination = new URL(location, address);
+          if (!allowed(destination)) {
+            return { ok: false, error: "Kaynak, doğrulanan banka alan adı dışına yönlendirdi.", transient: false };
+          }
+          address = destination;
+          continue;
+        }
+        if (!res.ok) {
+          const delay = res.headers.get("retry-after");
+          const retryAfterMs = delay
+            ? (/^\d+$/.test(delay) ? Number(delay) * 1000 : Math.max(0, Date.parse(delay) - dependencies.now()))
+            : NaN;
+          await res.body?.cancel();
+          return {
+            ok: false, error: `HTTP ${res.status}`, status: res.status,
+            transient: [408, 425, 429].includes(res.status) || (res.status >= 500 && res.status <= 599),
+            retryAfterMs: Number.isFinite(retryAfterMs) ? retryAfterMs : undefined,
+          };
+        }
+        return { ok: true, html: await res.text() };
+      }
+    } catch (err) {
+      if (err instanceof TypeError || signal.aborted) {
+        return { ok: false, error: signal.aborted ? "Kaynak isteği zaman aşımına uğradı." : "Kaynak bağlantısı kurulamadı.", transient: true };
+      }
+      return { ok: false, error: "Kaynak yanıtı okunamadı.", transient: false };
+    }
+    return { ok: false, error: "Resmî kaynak yönlendirmesi tamamlanamadı.", transient: false };
+  };
+
+  let start = original;
+  let last: SourceReadAttempt = { ok: false, error: "Kaynak okunamadı." };
+  let attempts = 0;
+  for (let attempt = 0; attempt <= SOURCE_RETRY_DELAYS_MS.length; attempt++) {
+    const result = await readOnce(start);
+    attempts++;
+    if (result.ok) return result;
+    last = result;
+    if (!("transient" in result) || attempt >= SOURCE_RETRY_DELAYS_MS.length) break;
+    // Yalnızca bankanın bizzat yayımladığı doğrulanmış geçiş adresi.
+    if ((result.status === 404 || result.status === 410) &&
+        host(start) === "fibabanka.com.tr" && start.pathname === "/mevduat/kiraz-hesap") {
+      start = new URL(FIBABANKA_KIRAZ_URL);
+      continue;
+    }
+    if (!result.transient) break;
+    const waitMs = Math.max(SOURCE_RETRY_DELAYS_MS[attempt], result.retryAfterMs ?? 0);
+    // Sunucu uzun bekleme istiyorsa onu zorlamadan sonraki cron'a bırak.
+    if (waitMs > 5000 || dependencies.now() + waitMs >= deadline) break;
+    await dependencies.sleep(waitMs);
+  }
+  return { ok: false, error: `${last.error}${attempts > 1 ? ` (${attempts} deneme)` : ""}` };
 }
 
 // JSONB, Postgres'te anahtar sırasını KORUMAZ (round-trip'te farklı sırada
@@ -1871,10 +2088,271 @@ function toProposedData(b: ParsedBand, note: string, gerekliFonBakiyesi: number 
     // selected_rate_condition boş olduğundan mevcut davranış (kayıtlı not)
     // hiç değişmez.
     note: b.selected_rate_condition ?? note,
-    gerekli_fon_bakiyesi: gerekliFonBakiyesi,
+    gerekli_fon_bakiyesi: b.gerekli_fon_bakiyesi ?? gerekliFonBakiyesi,
     vadesiz_hesaplama_tipi: b.vadesiz_hesaplama_tipi,
     vadesiz_oran: b.vadesiz_oran,
   };
+}
+
+type ProposalData = ReturnType<typeof toProposedData>;
+type StructuralOperation = {
+  change_type: "create" | "update" | "disable";
+  bank_rate_id: string | null;
+  proposed_data: ProposalData | Pick<ProposalData, "alt_limit" | "ust_limit">;
+  previous: BankRateRow | null;
+  observed: ParsedBand | null;
+};
+
+// Sahadaki iki doğrulanmış kademe değişikliği. Bilinmeyen şekiller eski
+// güvenlik kapısında kalır. Kimlik eşlemesi yalnızca eşit alt limitlerle
+// yapılır; eklenen ve kaldırılan aralıklar başka bir satırın ID'sini almaz.
+export function planBandSetChange(bankName: string, stored: BankRateRow[], observed: ParsedBand[]) {
+  const ing = ["ING Hoş geldin", "ING ilk defa müşteri kampanyası"].includes(bankName);
+  const fiba = ["Fibabanka Kiraz Hoş Geldin", "Fibabanka Fonlu Kiraz"].includes(bankName);
+  if (!ing && !fiba) return null;
+  const before = [...stored].sort((a, b) => Number(a.alt_limit) - Number(b.alt_limit));
+  const after = [...observed].sort((a, b) => a.alt_limit - b.alt_limit);
+  const expected = ing ? 15 : 13;
+  if (after.length !== expected || !after.every((b) => b.source_table_name === (ing ? ING_TABLE_NAME : FIBA_KIRAZ_TABLE_NAME))) return null;
+  const cents = (x: number) => Math.round(Number(x) * 100);
+  const complete = (bands: Array<Pick<ParsedBand, "alt_limit" | "ust_limit">>) =>
+    bands.every((b, i) => Number.isFinite(Number(b.alt_limit)) && Number.isFinite(Number(b.ust_limit)) &&
+      cents(b.alt_limit) < cents(b.ust_limit) &&
+      (!i || cents(b.alt_limit) - cents(bands[i - 1].ust_limit) === 1));
+  if (!complete(before) || !complete(after)) return null;
+  const beforeByAlt = new Map(before.map((b) => [cents(b.alt_limit), b]));
+  const newAlts = new Set(after.map((b) => cents(b.alt_limit)));
+  const added = after.filter((b) => !beforeByAlt.has(cents(b.alt_limit)));
+  const removed = before.filter((b) => !newAlts.has(cents(b.alt_limit)));
+  if (before.length === expected) {
+    if (added.length || removed.length) return null;
+  } else if (ing) {
+    if (before.length !== 14 || removed.length !== 0 || added.length !== 1 || added[0].alt_limit !== 35_000_000 ||
+        Number(before.at(-1)?.alt_limit) !== 25_000_000 ||
+        after.at(-1) !== added[0] || Number(before.at(-1)?.ust_limit) !== added[0].ust_limit ||
+        before.slice(0, -1).some((b, i) => cents(b.ust_limit) !== cents(after[i].ust_limit))) return null;
+  } else if (
+    before.length !== 12 || removed.length !== 1 || Number(removed[0].alt_limit) !== 10_000 ||
+    added.map((b) => b.alt_limit).join(",") !== "10000000,12500000" ||
+    after[0].alt_limit !== 25_000 || Number(before.at(-1)?.ust_limit) !== 10_000_000 ||
+    after.at(-1)?.ust_limit !== 15_000_000
+  ) return null;
+  const fonlu = bankName === "Fibabanka Fonlu Kiraz";
+  if (fonlu && after.some((b) => !Number.isFinite(b.gerekli_fon_bakiyesi) || b.gerekli_fon_bakiyesi! <= 0)) return null;
+
+  const target = after.map((band) => {
+    const old = beforeByAlt.get(cents(band.alt_limit));
+    return toProposedData(band, old?.note ?? "", old?.gerekli_fon_bakiyesi ?? null);
+  });
+  const ops: StructuralOperation[] = removed.map((old) => ({
+    change_type: "disable",
+    bank_rate_id: old.id,
+    proposed_data: { alt_limit: Number(old.alt_limit), ust_limit: Number(old.ust_limit) },
+    previous: old,
+    observed: null,
+  }));
+  for (const [i, band] of after.entries()) {
+    const old = beforeByAlt.get(cents(band.alt_limit));
+    if (old && bandsEqual(bankRateAsParsed(old), band) &&
+      (band.gerekli_fon_bakiyesi === undefined || Number(old.gerekli_fon_bakiyesi) === band.gerekli_fon_bakiyesi)) {
+      // Değişmeyen satırın not/fon alanları da olduğu gibi kalır.
+      target[i].note = old.note;
+      target[i].gerekli_fon_bakiyesi = old.gerekli_fon_bakiyesi;
+      continue;
+    }
+    ops.push({
+      change_type: old ? "update" : "create",
+      bank_rate_id: old?.id ?? null,
+      proposed_data: target[i],
+      previous: old ?? null,
+      observed: band,
+    });
+  }
+  // Aynı yapıda sıradan oran değişiklikleri mevcut bağımsız onay akışında.
+  const fundChanged = ops.some((op) => op.previous && op.observed?.gerekli_fon_bakiyesi !== undefined &&
+    Number(op.previous.gerekli_fon_bakiyesi) !== op.observed.gerekli_fon_bakiyesi);
+  const boundariesChanged = ops.some((op) => !op.previous || !op.observed ||
+    cents(op.previous.ust_limit) !== cents(op.observed.ust_limit));
+  return { target, operations: fundChanged || boundariesChanged ? ops : [] };
+}
+
+async function recordBandSetChange(
+  supabase: SupabaseClient,
+  runId: string,
+  source: BankSourceRow,
+  stored: BankRateRow[],
+  plan: NonNullable<ReturnType<typeof planBandSetChange>>,
+  dryRun: boolean,
+): Promise<string | null> {
+  let requestIds: string[] = [];
+  if (!dryRun) {
+    const { data, error } = await supabase.rpc("ensure_automation_band_set_requests", {
+      p_bank_id: source.bank_id,
+      p_expected_previous: stored,
+      p_target: plan.target,
+      p_operations: plan.operations.map(({ change_type, bank_rate_id, proposed_data }) => ({
+        change_type, bank_rate_id, proposed_data,
+      })),
+    });
+    if (error || !Array.isArray(data) || data.length !== plan.operations.length) {
+      return `Bant grubu güvenli biçimde önerilemedi: ${error?.message ?? "beklenmeyen veri tabanı yanıtı"}`;
+    }
+    requestIds = data;
+  }
+  const findings = plan.operations.map((op, i) => ({
+    run_id: runId,
+    bank_source_id: source.id,
+    bank_id: source.bank_id,
+    finding_type: "rate_changed",
+    evidence_url: source.source_url,
+    current_value: op.previous,
+    observed_value: op.observed ? op.proposed_data : null,
+    rate_change_request_id: requestIds[i] ?? null,
+    raw_evidence: {
+      ...op.observed?.raw,
+      "Bant grubu": `${stored.length} → ${plan.target.length} bant. Ürünün tüm önerilerini birlikte onaylayın veya reddedin.`,
+      "İşlem": op.change_type === "disable" ? "Bu eski aralık kaldırılacak" : op.change_type === "create" ? "Yeni aralık eklenecek" : "Mevcut aralık güncellenecek",
+    },
+    source_table_name: op.observed?.source_table_name ?? plan.operations.find((op) => op.observed)?.observed?.source_table_name ?? null,
+    selected_rate_column: op.observed?.selected_rate_column ?? null,
+    selected_rate_condition: [
+      op.observed?.selected_rate_condition,
+      "Bant yapısı değişiyor. Ürünün tüm önerilerini birlikte seçip onaylayın veya reddedin.",
+      op.change_type === "disable" ? "Bu eski aralık kaldırılacak." : op.change_type === "create" ? "Yeni aralık eklenecek." : "",
+    ].filter(Boolean).join(" "),
+    observed_rate_candidates: op.observed?.observed_rate_candidates ?? null,
+    detail: dryRun ? "(dry run — talep oluşturulmadı)" : "Birlikte onaylanması gereken doğrulanmış bant grubu.",
+  }));
+  const { error } = await supabase.from("rate_check_findings").insert(findings);
+  return error ? `Bant grubu ayrıntıları kaydedilemedi: ${error.message}` : null;
+}
+
+type SourceCheckSummary = { status: "ok" | "unreachable" | "parse_error" | "manual_required"; findingsCreated: number };
+type FetchedSource = Awaited<ReturnType<typeof fetchSourcePage>>;
+
+function currentProposedData(b: BankRateRow): ProposalData {
+  return toProposedData(bankRateAsParsed(b), b.note, b.gerekli_fon_bakiyesi);
+}
+
+// Exact coverage + a single inserted or removed boundary is independently
+// checkable without guessing by row position. Static tier counts are bypassed
+// only for these known, explicitly identified source tables.
+export function planVerifiedSingleSplit(bankName: string, stored: BankRateRow[], parsed: ParsedBand[]) {
+  const table = bankName === "Alternatifbank" ? ALTBANK_TABLE_NAME
+    : bankName === "ING Hoş geldin" || bankName === "ING ilk defa müşteri kampanyası" ? ING_TABLE_NAME : null;
+  if (!table || stored.length < 5 || parsed.length < 5 || Math.abs(stored.length - parsed.length) > 1 ||
+    !parsed.every((b) => b.source_table_name === table)) return null;
+  const cents = (value: number) => Math.round(Number(value) * 100);
+  const before = [...stored].sort((a, b) => Number(a.alt_limit) - Number(b.alt_limit));
+  const after = [...parsed].sort((a, b) => a.alt_limit - b.alt_limit);
+  const contiguous = (bands: Pick<ParsedBand, "alt_limit" | "ust_limit">[]) => bands.every((b, i) => {
+    const alt = cents(b.alt_limit), upper = cents(b.ust_limit);
+    return Number.isSafeInteger(alt) && Number.isSafeInteger(upper) && alt < upper &&
+      (i === 0 || alt - cents(bands[i - 1].ust_limit) === 1);
+  });
+  if (!contiguous(before) || !contiguous(after) || cents(before[0].alt_limit) !== cents(after[0].alt_limit) ||
+    cents(before.at(-1)!.ust_limit) !== cents(after.at(-1)!.ust_limit)) return null;
+  const byAlt = new Map(before.map((b) => [cents(b.alt_limit), b]));
+  const newAlts = new Set(after.map((b) => cents(b.alt_limit)));
+  const inserted = after.filter((b) => !byAlt.has(cents(b.alt_limit))).length;
+  const removed = before.filter((b) => !newAlts.has(cents(b.alt_limit))).length;
+  if (inserted + removed > 1) return null;
+  return {
+    structural: inserted + removed === 1,
+    target: after.map((band) => {
+      const old = byAlt.get(cents(band.alt_limit));
+      if (old && bandsEqual(bankRateAsParsed(old), band)) return currentProposedData(old);
+      return toProposedData(band, old?.note ?? "", old?.gerekli_fon_bakiyesi ?? null);
+    }),
+  };
+}
+
+// Compare only bank data used for a decision, not HTML markup or ad copy.
+export function publicationSignature(parsed: ParseResult): string {
+  return canonicalJson({
+    rawTierCount: parsed.rawTierCount,
+    bands: [...parsed.bands].sort((a, b) => a.alt_limit - b.alt_limit).map((b) => ({
+      data: toProposedData(b, "", b.gerekli_fon_bakiyesi ?? null),
+      column: b.selected_rate_column ?? null,
+      table: b.source_table_name ?? null,
+      effective: b.raw?.["Tablo yürürlük tarihi"] ?? null,
+    })),
+  });
+}
+
+async function publishCheckedSource(
+  supabase: SupabaseClient,
+  runId: string,
+  source: BankSourceRow,
+  stored: BankRateRow[],
+  parsed: ParseResult,
+  matching: BandMatchResult | null,
+  verifiedTarget: ProposalData[] | null,
+  confirmFetch: () => Promise<FetchedSource>,
+): Promise<SourceCheckSummary> {
+  const failPublication = async (detail: string): Promise<SourceCheckSummary> => {
+    await supabase.from("rate_check_findings").insert({
+      run_id: runId, bank_source_id: source.id, bank_id: source.bank_id,
+      finding_type: "parse_error", evidence_url: source.source_url, detail,
+    });
+    await supabase.from("bank_sources").update({
+      last_checked_at: new Date().toISOString(), last_check_status: "parse_error",
+    }).eq("id", source.id);
+    return { status: "parse_error", findingsCreated: 1 };
+  };
+  const ordered = [...stored].sort((a, b) => a.alt_limit - b.alt_limit);
+  const current = ordered.map(currentProposedData);
+  let target = verifiedTarget;
+  if (!target) {
+    if (!matching?.ok) return await failPublication("Bantlar güvenli biçimde eşleştirilemedi.");
+    const next = await Promise.all(matching.pairs.map(async ({ storedBand, parsedBand }) => {
+      if (bandsEqual(bankRateAsParsed(storedBand), parsedBand)) return currentProposedData(storedBand);
+      if (!matching.structuralChange) {
+        const fingerprint = await computeFingerprint(storedBand.id, parsedBand);
+        const { data, error } = await supabase.from("accepted_rate_differences").select("id")
+          .eq("bank_rate_id", storedBand.id).eq("fingerprint", fingerprint).maybeSingle();
+        if (error) throw new Error("Önceden tanımlanmış kaynak istisnaları okunamadı.");
+        if (data) return currentProposedData(storedBand);
+      }
+      return toProposedData(parsedBand, storedBand.note, storedBand.gerekli_fon_bakiyesi);
+    })).catch(() => null);
+    if (!next) return await failPublication("Önceden tanımlanmış kaynak istisnaları okunamadı; veri değiştirilmedi.");
+    target = next.sort((a, b) => a.alt_limit - b.alt_limit);
+  }
+  const changes = canonicalJson(target) !== canonicalJson(current);
+  const signature = publicationSignature(parsed);
+  if (changes) {
+    const confirmation = await confirmFetch();
+    if (!confirmation.ok) return await failPublication("İkinci resmî okuma başarısız; son doğru veri korundu.");
+    if (source.page_marker_text && !markerSearchText(confirmation.html).includes(source.page_marker_text)) {
+      return await failPublication("İkinci resmî okumada kaynak işareti bulunamadı; son doğru veri korundu.");
+    }
+    const confirmed = await PARSERS[source.banks?.name ?? source.bank_id](confirmation.html, stored);
+    if (!confirmed.ok || publicationSignature(confirmed) !== signature) {
+      return await failPublication("İki resmî okumadaki oranlar/bantlar eşleşmedi; son doğru veri korundu.");
+    }
+  }
+  const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(signature))))
+    .map((b) => b.toString(16).padStart(2, "0")).join("");
+  const { data, error } = await supabase.rpc("publish_verified_bank_rates", {
+    p_run_id: runId,
+    p_source_id: source.id,
+    p_expected: ordered,
+    p_target: target,
+    p_evidence: {
+      source_url: source.source_url,
+      observations: changes ? 2 : 1,
+      normalized_digest: digest,
+      bands: parsed.bands.map((b) => ({ alt: b.alt_limit, column: b.selected_rate_column, table: b.source_table_name, raw: b.raw })),
+    },
+  });
+  if (error || !data || !Number.isInteger(data.published)) {
+    return await failPublication(`Otomatik yayın yapılmadı: ${error?.message ?? "doğrulama yanıtı alınamadı"}`);
+  }
+  await supabase.from("bank_sources").update({
+    last_checked_at: new Date().toISOString(), last_check_status: data.published > 0 ? "changed" : "ok",
+  }).eq("id", source.id);
+  return { status: "ok", findingsCreated: 1 };
 }
 
 async function processSource(
@@ -1887,8 +2365,9 @@ async function processSource(
   // — bkz. Deno.serve içindeki htmlByUrl haritası. manual_required olan
   // kaynaklar için bu parametre hiç kullanılmaz (aşağıdaki ilk dal zaten
   // erken döner).
-  fetched: { ok: true; html: string } | { ok: false; error: string }
-): Promise<{ status: "ok" | "unreachable" | "parse_error" | "manual_required"; findingsCreated: number }> {
+  fetched: FetchedSource,
+  confirmFetch: () => Promise<FetchedSource>,
+): Promise<SourceCheckSummary> {
   const bankName = source.banks?.name ?? source.bank_id;
 
   if (source.requires_manual_check) {
@@ -2000,7 +2479,14 @@ async function processSource(
     return { status: "parse_error", findingsCreated: 1 };
   }
 
-  const validationError = validateBands(parsed.bands, source.expected_tier_count, parsed.rawTierCount);
+  const autoPublish = !dryRun && Deno.env.get("RATE_AUTO_PUBLISH") !== "false";
+  const bandSetPlan = planBandSetChange(bankName, stored, parsed.bands);
+  const verifiedSplit = autoPublish ? planVerifiedSingleSplit(bankName, stored, parsed.bands) : null;
+  const validationError = validateBands(
+    parsed.bands,
+    bandSetPlan?.target.length ?? verifiedSplit?.target.length ?? source.expected_tier_count,
+    parsed.rawTierCount,
+  );
   if (validationError) {
     await supabase.from("rate_check_findings").insert({
       run_id: runId,
@@ -2016,6 +2502,26 @@ async function processSource(
       .update({ last_checked_at: new Date().toISOString(), last_check_status: "parse_error" })
       .eq("id", source.id);
     return { status: "parse_error", findingsCreated: 1 };
+  }
+
+  if (verifiedSplit?.structural) {
+    return await publishCheckedSource(supabase, runId, source, stored, parsed, null, verifiedSplit.target, confirmFetch);
+  }
+  if (bandSetPlan?.operations.length && autoPublish) {
+    return await publishCheckedSource(supabase, runId, source, stored, parsed, null, bandSetPlan.target, confirmFetch);
+  }
+  if (bandSetPlan?.operations.length) {
+    const error = await recordBandSetChange(supabase, runId, source, stored, bandSetPlan, dryRun);
+    if (error) {
+      await supabase.from("rate_check_findings").insert({
+        run_id: runId, bank_source_id: source.id, bank_id: source.bank_id,
+        finding_type: "parse_error", evidence_url: source.source_url, detail: error,
+      });
+    }
+    await supabase.from("bank_sources")
+      .update({ last_checked_at: new Date().toISOString(), last_check_status: error ? "parse_error" : "changed" })
+      .eq("id", source.id);
+    return { status: error ? "parse_error" : "ok", findingsCreated: error ? 1 : bandSetPlan.operations.length };
   }
 
   const parsedSorted = [...parsed.bands].sort((a, b) => a.alt_limit - b.alt_limit);
@@ -2040,6 +2546,9 @@ async function processSource(
   }
 
   const matchedPairs = matching.pairs;
+  if (autoPublish) {
+    return await publishCheckedSource(supabase, runId, source, stored, parsed, matching, null, confirmFetch);
+  }
 
   let anyNewChange = false; // gerçekten yeni, kabul edilmemiş bir fark var mı
   let anyAcceptedDiff = false; // fark var ama daha önce admin tarafından kabul edilmiş
@@ -2384,6 +2893,7 @@ Deno.serve(async (req: Request) => {
   }
   const reqUrl = new URL(req.url);
   if (reqUrl.searchParams.get("dry_run") === "true") dryRun = true;
+  if (retryCheck && dryRun) return jsonResponse(req, { error: "Planlı tekrar salt okunur modda başlatılamaz." }, 400);
   if (retryCheck) triggeredBy = "retry";
 
   const supabase = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
@@ -2503,13 +3013,19 @@ Deno.serve(async (req: Request) => {
     // Her ürün izole: biri hata verse (parse hatası, ağ hatası, beklenmeyen
     // istisna) de döngü diğerlerini kontrol etmeye devam eder — tek bir
     // ürünün ayrıştırma hatası ASLA tüm çalışmayı 500'e düşürmez.
-    for (const source of [...manualSources, ...autoSources]) {
+    const confirmationByUrl = new Map<string, Promise<FetchedSource>>();
+    const activeRunId = runId;
+    const confirmSource = (url: string) => {
+      if (!confirmationByUrl.has(url)) confirmationByUrl.set(url, fetchSourcePage(url, true));
+      return confirmationByUrl.get(url)!;
+    };
+    await Promise.all([...manualSources, ...autoSources].map(async (source) => {
       sourcesChecked++;
       try {
         const fetched = source.requires_manual_check
           ? ({ ok: false, error: "manual_required — fetch atlandı" } as const)
           : htmlByUrl.get(source.source_url) ?? ({ ok: false, error: "Fetch sonucu bulunamadı (beklenmeyen durum)" } as const);
-        const result = await processSource(supabase, runId, source, dryRun, fetched);
+        const result = await processSource(supabase, activeRunId, source, dryRun, fetched, () => confirmSource(source.source_url));
         findingsCreated += result.findingsCreated;
         if (result.status === "unreachable") sourcesUnreachable++;
         summary[source.banks?.name ?? source.bank_id] = result.status;
@@ -2526,9 +3042,10 @@ Deno.serve(async (req: Request) => {
           detail: `Beklenmeyen hata: ${message}`,
         });
       }
-    }
+    }));
 
-    const finalStatus = sourcesUnreachable === 0 ? "success" : sourcesUnreachable === sourcesChecked ? "failure" : "partial_failure";
+    const unverified = Object.values(summary).filter((status) => status !== "ok").length;
+    const finalStatus = unverified === 0 ? "success" : unverified === sourcesChecked ? "failure" : "partial_failure";
 
     // "11/11 kontrol edildi" TEK BAŞINA bir başarı ifadesi değildir — dört
     // kategoriye ayrılmış sayım, gerçek durumu gösterir. Bir kaynağın birden
@@ -2545,6 +3062,7 @@ Deno.serve(async (req: Request) => {
       // Öncelik sırası: rate_changed > parse_error > unreachable > manual_required > accepted_difference/no_change
       const rank: Record<string, number> = {
         rate_changed: 4,
+        rate_auto_published: 4,
         parse_error: 3,
         unreachable: 3,
         manual_required: 2,
@@ -2558,12 +3076,14 @@ Deno.serve(async (req: Request) => {
 
     const categoryCounts = {
       auto_verified_no_change: 0, // Otomatik doğrulandı – değişiklik yok
+      auto_published: 0,
       change_pending_approval: 0, // Değişiklik bulundu – onay bekliyor
       manual_check_required: 0, // Manuel kontrol gerekli (kalıcı manuel + ayrıştırma hatası)
       source_unreachable: 0, // Kaynağa ulaşılamadı
     };
     for (const type of statusBySource.values()) {
-      if (type === "no_change" || type === "accepted_difference") categoryCounts.auto_verified_no_change++;
+      if (type === "rate_auto_published") categoryCounts.auto_published++;
+      else if (type === "no_change" || type === "accepted_difference") categoryCounts.auto_verified_no_change++;
       else if (type === "rate_changed") categoryCounts.change_pending_approval++;
       else if (type === "manual_required" || type === "parse_error") categoryCounts.manual_check_required++;
       else if (type === "unreachable") categoryCounts.source_unreachable++;
@@ -2579,7 +3099,7 @@ Deno.serve(async (req: Request) => {
         sources_checked: sourcesChecked,
         sources_unreachable: sourcesUnreachable,
         findings_created: findingsCreated,
-        verified_products: categoryCounts.auto_verified_no_change,
+        verified_products: categoryCounts.auto_verified_no_change + categoryCounts.auto_published,
         pending_products: categoryCounts.change_pending_approval,
         manual_products: categoryCounts.manual_check_required,
         duration_ms: durationMs,

@@ -1,5 +1,10 @@
 const PINNED_BANK = "Hadi Katılım Bankası";
 const LEGACY_PINNED_BANK = "TOM Bank";
+const EXCLUDED_PRODUCTS = new Set([
+  "Fibabanka Fonlu Kiraz", "Fibabanka Kiraz Hoş Geldin", "ING Hoş geldin",
+  "ING ilk defa müşteri kampanyası", "Odeabank Yeni Müşteriye Özel Oksijen",
+  "Odeabank Oksijen Hoş Geldin", "QNB", "Alternatifbank", "Yapı Kredi",
+]);
 const STOPAJ_ORANI = 0.175;
 const NET_KATSAYI = 1 - STOPAJ_ORANI; // 0.825
 const YIL_GUN = 365;
@@ -217,35 +222,43 @@ function getVadesizdeKalan(entry, balance) {
   if (entry.vadesizHesaplamaTipi === "yuzde") {
     return balance * (entry.vadesizOran / 100);
   }
-  return entry.vadesizdeKalacak;
+  return Math.min(balance, entry.vadesizdeKalacak);
 }
 
-function simulateCompoundNetReturn(entry, principal, days) {
+function earningBalance(entry, balance) {
+  const net = Math.max(0, balance - getVadesizdeKalan(entry, balance));
+  return entry.banka === "Ziraat Bankası Günlük Kazanan Hesap" ? Math.min(net, 100_000_000) : net;
+}
+
+function simulateCompoundNetReturn(entry, principal, days, bands = [entry]) {
   let balance = principal;
   for (let day = 0; day < days; day++) {
-    const vadesizdeKalan = getVadesizdeKalan(entry, balance);
-    const degerlenecekTutar = Math.max(0, balance - vadesizdeKalan);
-    const gunlukBrutGetiri = (degerlenecekTutar * entry.yillikBrutOran) / YIL_GUN;
+    const band = findBandForBank(bands, Math.round(balance * 100) / 100);
+    if (!band) return null; // doğrulanmış tutar sınırının ötesinde oran varsayma
+    const gunlukBrutGetiri = (earningBalance(band, balance) * band.yillikBrutOran) / YIL_GUN;
     const gunlukNetGetiri = gunlukBrutGetiri * NET_KATSAYI;
     balance += gunlukNetGetiri;
   }
   return balance - principal;
 }
 
-function calculateResult(entry, principal, gunSayisi) {
+function calculateResult(entry, principal, gunSayisi, bands = [entry]) {
   const vadesizdeKalan = getVadesizdeKalan(entry, principal);
-  const degerlenecekTutar = Math.max(0, principal - vadesizdeKalan);
+  const degerlenecekTutar = earningBalance(entry, principal);
   const gunlukBrutGetiri = (degerlenecekTutar * entry.yillikBrutOran) / YIL_GUN;
   const gunlukNetGetiri = gunlukBrutGetiri * NET_KATSAYI;
-  const donemNetGetiri = simulateCompoundNetReturn(entry, principal, gunSayisi);
+  const donemNetGetiri = simulateCompoundNetReturn(entry, principal, gunSayisi, bands);
   const vadeliMevduatEsdegeri =
-    principal > 0 && gunSayisi > 0
+    principal > 0 && gunSayisi > 0 && donemNetGetiri !== null
       ? ((donemNetGetiri / principal) * (YIL_GUN / gunSayisi)) / NET_KATSAYI
-      : 0;
+      : null;
 
   return {
     banka: entry.banka,
-    not: entry.not || "",
+    not: [
+      entry.not,
+      entry.banka === PINNED_BANK ? "Kâr payı tahminidir; getiri taahhüdü değildir." : "",
+    ].filter(Boolean).join(" "),
     yillikBrutOran: entry.yillikBrutOran,
     vadesizdeKalan,
     degerlenecekTutar,
@@ -260,6 +273,7 @@ function calculateResult(entry, principal, gunSayisi) {
 function groupByBank(entries) {
   const groups = new Map();
   for (const entry of entries) {
+    if (EXCLUDED_PRODUCTS.has(entry.banka) || Number(entry.gerekliFonBakiyesi ?? 0) > 0) continue;
     // Eski çevrimdışı yedeklerdeki banka adı da aynı kartta gösterilir.
     const banka = entry.banka === LEGACY_PINNED_BANK ? PINNED_BANK : entry.banka;
     if (!groups.has(banka)) {
@@ -278,9 +292,10 @@ function renderEligibleCard(result, rank) {
   node.querySelector(".rate-value").textContent = formatPercent(
     result.yillikBrutOran
   );
-  node.querySelector(".rate-effective").textContent = `Vadeli Mevduat Eşdeğeri: ${formatPercent(
-    result.vadeliMevduatEsdegeri
-  )}`;
+  const equivalent = node.querySelector(".rate-effective");
+  equivalent.hidden = result.vadeliMevduatEsdegeri === null;
+  if (!equivalent.hidden) equivalent.textContent =
+    `Vadeli Mevduat Eşdeğeri: ${formatPercent(result.vadeliMevduatEsdegeri)}`;
 
   node.querySelector(".main-result-value").textContent = formatTL(
     result.gunlukNetGetiri
@@ -293,9 +308,8 @@ function renderEligibleCard(result, rank) {
     result.degerlenecekTutar
   );
   node.querySelector(".stat-label-donem").textContent = `${result.gunSayisi} Günde Yaklaşık Getiri`;
-  node.querySelector(".stat-otuzgun").textContent = formatTL(
-    result.donemNetGetiri
-  );
+  node.querySelector(".stat-otuzgun").textContent = result.donemNetGetiri === null
+    ? "Limit aşılıyor" : formatTL(result.donemNetGetiri);
 
   const noteEl = node.querySelector(".bank-note");
   if (result.not) {
@@ -401,7 +415,7 @@ async function handleCalculate() {
       if (band) {
         return {
           type: "eligible",
-          data: calculateResult(band, principal, gunSayisi),
+          data: calculateResult(band, principal, gunSayisi, entries),
         };
       }
       return {
