@@ -1,5 +1,5 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
-import { parseStandardProduct, STANDARD_PRODUCTS } from "./standard-rates.ts";
+import { parseStandardProduct, STANDARD_PRODUCTS, parseWelcomeProduct, WELCOME_PRODUCTS, welcomeProductName } from "./standard-rates.ts";
 
 const table = (headers: string[], rows: string[][]) =>
   `<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
@@ -49,4 +49,16 @@ Deno.test("Registry excludes products without unrestricted verified rates", () =
     assert(!names.has(name));
     assert(!parseStandardProduct(name,table(h,rows)).ok);
   }
+});
+
+Deno.test("Welcome registry admits only the authorised match, not an ongoing or extra rate",()=>{
+  assert(!WELCOME_PRODUCTS.some(p=>/Fonlu|Hadi|ON Hesap|Enpara|Garanti|Ziraat|Serbest Plus/.test(p.name)));
+  const name=welcomeProductName("Burgan Bank Güldüren Hesap");
+  const html=table(["TL Bakiye","Vadesiz Bakiye","Hoş Geldin Faiz Oranı(ilk 90 gün)","Standart Faiz Oranı(91. gün ve sonrası)"],
+    [["10.500–49.999 TL","10.000 TL","%42,50","%37"],["50.000–250.000 TL","12.500 TL","%43","%35"]]);
+  const result=parseWelcomeProduct(name,table(h,rows)+html);
+  assert(result.ok);
+  assertEquals(result.bands.map(b=>b.yillik_brut_oran),[.425,.43]);
+  assert(!parseWelcomeProduct(name,table(h,rows)).ok);
+  assert(!parseWelcomeProduct(name,html.replace("ilk 90 gün","ilk 30 gün")).ok);
 });

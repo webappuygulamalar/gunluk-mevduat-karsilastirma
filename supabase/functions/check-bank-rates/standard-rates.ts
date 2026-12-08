@@ -21,7 +21,7 @@ function fraction(s: string): number {
   return Number(n.toFixed(6));
 }
 
-type Segment = { lo: number; hi: number; amount: number; rate: number; raw: Record<string, string> };
+type Segment = { lo: number; hi: number; amount: number; rate: number; raw: Record<string, string>; reservePct?: number };
 
 function interval(s: string): [number, number] {
   const t = s.replace(/\*/g, "").trim();
@@ -138,7 +138,7 @@ const fiba: Config = { headers: ["Kiraz Hesap Vadeli Tutar Aralığı", "Faiz İ
 const ziraatGross: Config = { headers: ["Günlük Kazanan Hesap-Tutar Aralığı (TL)", "Faizlendirilmeyecek Tutar (TL)"], range: 0, reserve: 1, rate: -1 };
 const ziraatNet: Config = { headers: ["Faizlendirilecek Tutar Aralığı (TL)", "Faiz Oranı (%)"], range: 0, reserve: -1, rate: 1 };
 
-function readFiba(html: string): Segment[] {
+function readFiba(html: string, rate = fiba.rate): Segment[] {
   const { rows: headers } = tableRows(html).find(({ rows }) => rows[0]?.length === fiba.headers.length &&
     rows[0].every((s, i) => key(s) === key(fiba.headers[i]))) ?? fail("Kiraz standart oran başlıkları yok.");
   const doc = new DOMParser().parseFromString(html, "text/html");
@@ -148,7 +148,7 @@ function readFiba(html: string): Segment[] {
   if (bodies.length !== 1) fail("Kiraz TL gövdesi tekil değil.");
   const assembled = "<table><tr>" + headers[0].map(h => "<th>" + h.replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</th>").join("") +
     "</tr>" + bodies[0].innerHTML + "</table>";
-  const tiers = matrix(assembled, fiba);
+  const tiers = matrix(assembled, { ...fiba, rate });
   return combine(tiers, tiers);
 }
 
@@ -178,8 +178,8 @@ function readZiraat(html: string): Segment[] {
   return combine(matrix(html, ziraatGross), rates, cap);
 }
 
-function readAnadolu(html: string): Segment[] {
-  const tiers = matrix(html, anadolu);
+function readAnadolu(html: string, rate = anadolu.rate): Segment[] {
+  const tiers = matrix(html, { ...anadolu, rate });
   const document = new DOMParser().parseFromString(html, "text/html");
   // Ürün koşulları asgari *vadeli* bakiyeyi ayrıca belirtir.
   if (!key(document.body?.textContent ?? "").includes(key("minimum 7.500 TL, maksimum 20.000.000 TL"))) {
@@ -190,7 +190,7 @@ function readAnadolu(html: string): Segment[] {
   return normalize(result);
 }
 
-function readHsbc(json: string): Segment[] {
+function readHsbc(json: string, rate = 4): Segment[] {
   const response = JSON.parse(json);
   if (response.Type !== 4 || typeof response.RawJson !== "string") fail("HSBC Modern tablosu doğrulanamadı.");
   const data = JSON.parse(response.RawJson)?.GenericTable?.Data;
@@ -208,7 +208,7 @@ function readHsbc(json: string): Segment[] {
   const result = rows.slice(1, end).map((r: string[]) => {
     const [lo,hi] = interval(r[0]);
     if (!/TL\s*$/i.test(r[0]) || !/TL\s*$/i.test(r[1])) fail("HSBC TL satırında başka para birimi var.");
-    return {lo, hi, amount: money(r[1]), rate: fraction(r[4]), raw: {"Aralık":r[0], "Vadesiz":r[1], "Standart oran":r[4]}};
+    return {lo, hi, amount: money(r[1]), rate: fraction(r[rate]), raw: {"Aralık":r[0], "Vadesiz":r[1], "Standart oran":r[rate]}};
   });
   return normalize(result);
 }
@@ -242,5 +242,104 @@ export function parseStandardProduct(name: string, html: string): ParseResult {
     return { ok: true, bands, rawTierCount: bands.length };
   } catch (e) {
     return { ok: false, bands: [], rawTierCount: 0, error: String(e) };
+  }
+}
+
+const burganWelcome: Config = {headers: ["TL Bakiye", "Vadesiz Bakiye", "Hoş Geldin Faiz Oranı (ilk 90 gün)", "Standart Faiz Oranı (91. gün ve sonrası)"], range:0,reserve:1,rate:2,cutCurrency:true};
+const sekerWelcome: Config = {headers: ["TL Tutarı","Bireysel Kar Merkezi Avantajlı Faiz Oranı","Bireysel Kar Merkezi Dışındaki Hesaplar için Avantajlı Faiz Oranı","Standart Faiz Oranı","Tüzel Standart Faiz Oranı","Faiz İşletilmeyecek Bakiye"],range:0,reserve:5,rate:1};
+
+function readQnbWelcome(html: string): Segment[] {
+  const tables = tableRows(html).map(t => t.rows);
+  const headline = tables.filter(rows => key(rows[0]?.[1] ?? "") === key("Gün") &&
+    key(rows[0]?.[2] ?? "") === "tl" && key(rows[0]?.[3] ?? "") === key("Faiz Oranı") &&
+    /kazananlar kulübü/i.test(rows[0]?.[4] ?? ""));
+  if (headline.length !== 1) fail("QNB genel tanışma tablosu tekil değil.");
+  const first = headline[0].filter(row => key(row[0]) === key("Tanışma Faizi"));
+  if (first.length !== 1 || key(first[0][1]) !== key("1-45 Gün") ||
+    first[0][2].replace(/\s/g,"") !== "0-10,000,000") fail("QNB ilk dönem veya limit değişmiş.");
+  const rate = fraction(first[0][3]);
+  const matrices = tables.filter(rows => key(rows[0]?.[0] ?? "") === "tutar" && key(rows[0]?.[1] ?? "") === key("1-45 Gün"));
+  if (matrices.length !== 1) fail("QNB 1-45 gün matrisi tekil değil.");
+  const reserveTables = tables.filter(rows => key(rows[0]?.[0] ?? "") === "tutar" && key(rows[0]?.[1] ?? "") === key("Alt Limit Tutarı (TL)"));
+  if (reserveTables.length !== 1) fail("QNB vadesiz tablosu tekil değil.");
+  const reserveRows = reserveTables[0].slice(1).filter(r => r[0]?.trim());
+  const stop = reserveRows.findIndex(r => /^10,000,000\s*-/.test(r[0]));
+  if (stop < 1 || matrices[0].slice(1,stop+1).length !== stop ||
+      matrices[0].slice(1,stop+1).some(r=>fraction(r[1]??"")!==rate) ||
+      !/^10,000,000\s*-/.test(matrices[0][stop+1]?.[0] ?? "")) fail("QNB özet ve 1-45 gün matrisi tutarsız.");
+  return normalize(reserveRows.slice(0,stop).map((r,i) => {
+    if (r.length!==2 || !/^\d{1,3}(?:,\d{3})*\s*-\s*\d{1,3}(?:,\d{3})*$/.test(r[0]) ||
+      !/^\d{1,3}(?:,\d{3})*$/.test(r[1].trim())) fail("QNB vadesiz TL satırı okunamadı.");
+    const [lo,hi] = interval(r[0].replace(/,/g,"."));
+    return {lo,hi:i===stop-1 && hi===999999900?999999999:hi,amount:money(r[1].replace(/,/g,".")),rate,
+      raw:{"Tutar aralığı":r[0],"Vadesiz alt limit":r[1],"Genel tanışma oranı":first[0][3]}};
+  }));
+}
+
+function readVakifWelcome(html:string):Segment[] {
+  const tables = tableRows(html).map(t=>t.rows);
+  const rates = tables.filter(r=>JSON.stringify(r[0]?.map(key))===
+    JSON.stringify(["Döviz Cinsi","Alt Limit","Tanışma Gün Sayısı","Tanışma Faiz Oranı","Limit Üstü Faiz Oranı"].map(key)));
+  if (rates.length!==1) fail("VakıfBank tanışma tablosu tekil değil.");
+  const tl=rates[0].filter(r=>key(r[0])==="tl");
+  const doc=new DOMParser().parseFromString(html,"text/html");
+  if (tl.length!==1 || money(tl[0][1])!==5000000 || tl[0][2]!=="30" ||
+     !key(doc.body?.textContent??"").includes(key("Tanışma faizi 25.000.000 TL"))) fail("VakıfBank TL tanışma limitleri değişmiş.");
+  const reserve = tables.filter(r=>key(r[0]?.[0]??"")==="tutar" && key(r[0]?.[1]??"")===key("Faiz İşletilmeyecek Mevduat Oranı") &&
+    /TL/i.test(r[1]?.[0]??""));
+  if (reserve.length!==1 || reserve[0].length!==4 ||
+    interval(reserve[0][2][0])[1]!==5000000 || interval(reserve[0][3][0])[0]!==5000100) fail("VakıfBank TL faiz dışı alt limitleri değişmiş.");
+  const rate=fraction(tl[0][3]);
+  return [
+    {lo:5000000,hi:5000000,amount:0,rate,reservePct:fraction(reserve[0][2][1])*100,raw:{"Tanışma":tl[0][3],"Vadesiz":reserve[0][2][1]}},
+    {lo:5000001,hi:2500000000,amount:0,rate,reservePct:fraction(reserve[0][3][1])*100,raw:{"Tanışma":tl[0][3],"Vadesiz":reserve[0][3][1]}},
+  ];
+}
+
+function readIngWelcome(html:string):Segment[] {
+  const raw = cells(html,ing);
+  const tiers=matrix(html,{...ing,rate:2});
+  // TL üst sınırını aşan bakiye banka metninde daha düşük orana tabi;
+  // ürün karşılaştırmasında standart sütunu tanışma gibi göstermeyiz.
+  const firstStandard = raw.findIndex((r,i)=>i>0 && fraction(r[2])===fraction(r[4]));
+  if (firstStandard<0 || raw.slice(firstStandard).some(r=>fraction(r[2])!==fraction(r[4]))) fail("ING tanışma üst sınırı doğrulanamadı.");
+  return tiers.slice(0,firstStandard);
+}
+
+type WelcomeSpec = {name:string;url:string;days:number;column:string;note:string;marker?:string;read:(h:string)=>Segment[]};
+export const WELCOME_PRODUCTS: readonly WelcomeSpec[] = [
+  {name:"DenizBank Kaptan Hesap",url:STANDARD_PRODUCTS[0].url,days:90,column:"Hoş Geldin Faiz Oranı (İlk 90 Gün)",note:"Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir.",read:h=>{const t=matrix(h,{...deniz,rate:2});return combine(t,t);}},
+  {name:"Burgan Bank Güldüren Hesap",url:"https://www.burgan.com.tr/birikim-yonetimi/bireysel/birikimleriniz-icin/gulduren-hesap",days:90,column:"Hoş Geldin Faiz Oranı (İlk 90 Gün)",note:"Burgan Bank şube kanalı. ON Extra ek oranı değil.",read:h=>matrix(h,burganWelcome)},
+  {name:"Fibabanka Kiraz Hesap",url:STANDARD_PRODUCTS[5].url,days:60,column:"Dijital Hoş Geldin Faiz Oranı",marker:"TL Kiraz Hesaplar için 60 Gün",note:"Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç.",read:h=>readFiba(h,3)},
+  {name:"ING Turuncu Hesap",url:STANDARD_PRODUCTS[6].url,days:90,column:"ING Mobil’den Yeni Müşterilere Özel",marker:"koşulsuz olarak 90 gün",note:"ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok.",read:readIngWelcome},
+  {name:"Odeabank Oksijen Hesap",url:STANDARD_PRODUCTS[7].url,days:100,column:"Yeni Müşteriye Özel Hoş Geldin Faiz Oranı",marker:"100 gün süre ile geçerlidir",note:"Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç.",read:h=>matrix(h,{...odea,rate:3})},
+  {name:"Alternatifbank VOV Hesap",url:STANDARD_PRODUCTS[8].url,days:45,column:"Avantajlı Tanışma Faizi",marker:"45 gün",note:"İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç.",read:h=>matrix(h,{...alternatif,rate:2})},
+  {name:"Yapı Kredi Sınırsız Hesap",url:STANDARD_PRODUCTS[9].url,days:30,column:"Kampanyalı Faiz Oranı",marker:"30 gün geçerli kampanya süresi",note:"Kampanyanın ilk dönemi. Devam oranı ve ek ürünler hariç.",read:h=>matrix(h,{...yapi,rate:2})},
+  {name:"Anadolubank Renkli Hesap",url:STANDARD_PRODUCTS[10].url,days:90,column:"Görüntülü Görüşme / Şube Yeni Kazanım Faiz Oranı",marker:"90 gün boyunca değerlenir",note:"Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç.",read:h=>readAnadolu(h,5)},
+  {name:"HSBC Modern Hesap",url:STANDARD_PRODUCTS[11].url,days:45,column:"Hoş Geldin Faiz Oranı",note:"İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç.",read:h=>readHsbc(h,2)},
+  {name:"QNB Kazandıran Günlük Hesap",url:"https://www.qnb.com.tr/kazandiran-gunluk-hesap",days:45,column:"Faiz Oranı (Genel 1-45 Gün)",note:"Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç.",read:readQnbWelcome},
+  {name:"VakıfBank ARI Hesabı",url:"https://www.vakifbank.com.tr/tr/bireysel/hesaplar/vadeli-hesaplar/ari-hesabi",days:30,column:"Tanışma Faiz Oranı",note:"İlk tanışma dönemi. 25 milyon TL üzeri oran ve temdit faizi hariç.",read:readVakifWelcome},
+  {name:"Şekerbank Gece Gündüz Hesabı",url:"https://www.sekerbank.com.tr/mevduat-ve-yatirim-urunleri/mevduat-urunleri/vadeli-mevduat/gece-gunduz-hesabi",days:32,column:"Bireysel Kar Merkezi Avantajlı Faiz Oranı",marker:"32 gün boyunca avantajlı tanışma faiz oranından",note:"İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç.",read:h=>matrix(h,sekerWelcome)},
+];
+
+export const welcomeProductName=(display:string)=>display+" — Tanışma";
+
+export function parseWelcomeProduct(name:string, html:string):ParseResult {
+  const spec=WELCOME_PRODUCTS.find(p=>welcomeProductName(p.name)===name);
+  try {
+    if (!spec) return fail("Doğrulanmış tanışma ürün tanımı yok.");
+    if (spec.marker && !key(new DOMParser().parseFromString(html,"text/html").body?.textContent??"").includes(key(spec.marker))) {
+      fail("Tanışma koşulu veya süresi doğrulanamadı.");
+    }
+    const bands:ParsedBand[]=spec.read(html).map(r=>({
+      alt_limit:r.lo/100,ust_limit:r.hi/100,yillik_brut_oran:r.rate,vadesizde_kalacak:r.amount/100,
+      vadesiz_hesaplama_tipi:r.reservePct===undefined?"sabit":"yuzde",
+      vadesiz_oran:r.reservePct??null, selected_rate_column:spec.column,
+      selected_rate_condition:`İlk ${spec.days} gün / fon, harcama veya ek ürün şartı yok`,
+      source_table_name:spec.name,raw:Object.fromEntries(Object.entries(r.raw).map(([k,v])=>[k==="Standart oran"?"Tanışma oranı":k,v])),
+    }));
+    return {ok:true,bands,rawTierCount:bands.length};
+  } catch(e) {
+    return {ok:false,bands:[],rawTierCount:0,error:String(e)};
   }
 }

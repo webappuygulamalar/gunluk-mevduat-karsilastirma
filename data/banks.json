@@ -1,1326 +1,1347 @@
 [
   {
-    "banka": "Hadi Katılım Bankası",
-    "altLimit": 10000,
-    "ustLimit": 50000,
-    "vadesizdeKalacak": 7500,
-    "yillikBrutOran": 0.44,
-    "not": ""
-  },
-  {
-    "banka": "Hadi Katılım Bankası",
-    "altLimit": 50000.01,
-    "ustLimit": 100000,
-    "vadesizdeKalacak": 15000,
-    "yillikBrutOran": 0.44,
-    "not": ""
-  },
-  {
-    "banka": "Hadi Katılım Bankası",
-    "altLimit": 100000.01,
-    "ustLimit": 250000,
-    "vadesizdeKalacak": 30000,
-    "yillikBrutOran": 0.44,
-    "not": ""
-  },
-  {
-    "banka": "Hadi Katılım Bankası",
-    "altLimit": 250000.01,
-    "ustLimit": 500000,
-    "vadesizdeKalacak": 60000,
-    "yillikBrutOran": 0.44,
-    "not": ""
-  },
-  {
-    "banka": "Hadi Katılım Bankası",
-    "altLimit": 500000.01,
-    "ustLimit": 1250000,
-    "vadesizdeKalacak": 150000,
-    "yillikBrutOran": 0.44,
-    "not": ""
-  },
-  {
-    "banka": "Hadi Katılım Bankası",
-    "altLimit": 1250000.01,
-    "ustLimit": 2500000,
-    "vadesizdeKalacak": 300000,
-    "yillikBrutOran": 0.44,
-    "not": ""
-  },
-  {
-    "banka": "Hadi Katılım Bankası",
-    "altLimit": 2500000.01,
-    "ustLimit": 5000000,
-    "vadesizdeKalacak": 500000,
-    "yillikBrutOran": 0.42,
-    "not": ""
-  },
-  {
-    "banka": "Hadi Katılım Bankası",
-    "altLimit": 5000000.01,
-    "ustLimit": 10000000,
-    "vadesizdeKalacak": 1000000,
-    "yillikBrutOran": 0.42,
-    "not": ""
-  },
-  {
-    "banka": "Hadi Katılım Bankası",
-    "altLimit": 10000000.01,
-    "ustLimit": 20000000,
-    "vadesizdeKalacak": 2000000,
-    "yillikBrutOran": 0.42,
-    "not": ""
-  },
-  {
-    "banka": "Akbank Serbest Plus Hesap",
-    "altLimit": 10000,
-    "ustLimit": 25000000,
-    "vadesizdeKalacak": 0,
-    "yillikBrutOran": 0.375,
-    "not": "",
-    "vadesizHesaplamaTipi": "yuzde",
-    "vadesizOran": 10
-  },
-  {
-    "banka": "Akbank Serbest Plus Hesap",
-    "altLimit": 25000000.01,
-    "ustLimit": 999999999999999,
-    "vadesizdeKalacak": 0,
-    "yillikBrutOran": 0.04,
-    "not": "",
-    "vadesizHesaplamaTipi": "yuzde",
-    "vadesizOran": 10
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 20000,
-    "ustLimit": 250000,
-    "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.32,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 250000.01,
-    "ustLimit": 500000,
-    "vadesizdeKalacak": 40000,
-    "yillikBrutOran": 0.32,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 500000.01,
-    "ustLimit": 1000000,
-    "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.32,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 1000000.01,
-    "ustLimit": 1500000,
-    "vadesizdeKalacak": 150000,
-    "yillikBrutOran": 0.32,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 1500000.01,
-    "ustLimit": 2000000,
-    "vadesizdeKalacak": 175000,
-    "yillikBrutOran": 0.32,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 2000000.01,
-    "ustLimit": 3000000,
-    "vadesizdeKalacak": 250000,
-    "yillikBrutOran": 0.32,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 3000000.01,
-    "ustLimit": 4000000,
-    "vadesizdeKalacak": 350000,
-    "yillikBrutOran": 0.32,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 4000000.01,
-    "ustLimit": 5000000,
-    "vadesizdeKalacak": 450000,
-    "yillikBrutOran": 0.32,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 5000000.01,
-    "ustLimit": 7500000,
-    "vadesizdeKalacak": 600000,
-    "yillikBrutOran": 0.32,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 7500000.01,
-    "ustLimit": 10000000,
-    "vadesizdeKalacak": 900000,
-    "yillikBrutOran": 0.32,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 10000000.01,
-    "ustLimit": 15000000,
-    "vadesizdeKalacak": 1500000,
-    "yillikBrutOran": 0.32,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 15000000.01,
-    "ustLimit": 250000000,
-    "vadesizdeKalacak": 2500000,
-    "yillikBrutOran": 0.3,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Alternatifbank VOV Hesap",
-    "altLimit": 250000000.01,
-    "ustLimit": 9999999999,
-    "vadesizdeKalacak": 25000000,
-    "yillikBrutOran": 0.3,
-    "not": "VOV standart oranı. Ek ürün oranları hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 15000,
-    "ustLimit": 49999.99,
-    "vadesizdeKalacak": 7500,
-    "yillikBrutOran": 0.36,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 50000,
-    "ustLimit": 99999.99,
-    "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.36,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 100000,
-    "ustLimit": 249999.99,
-    "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.36,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 250000,
-    "ustLimit": 499999.99,
-    "vadesizdeKalacak": 40000,
-    "yillikBrutOran": 0.36,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 500000,
-    "ustLimit": 574999.99,
-    "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.36,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 575000,
-    "ustLimit": 999999.99,
-    "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.37,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 1000000,
-    "ustLimit": 1999999.99,
-    "vadesizdeKalacak": 150000,
-    "yillikBrutOran": 0.37,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 2000000,
-    "ustLimit": 2999999.99,
-    "vadesizdeKalacak": 300000,
-    "yillikBrutOran": 0.37,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 3000000,
-    "ustLimit": 3999999.99,
-    "vadesizdeKalacak": 400000,
-    "yillikBrutOran": 0.37,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 4000000,
-    "ustLimit": 4999999.99,
-    "vadesizdeKalacak": 500000,
-    "yillikBrutOran": 0.37,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 5000000,
-    "ustLimit": 6999999.99,
-    "vadesizdeKalacak": 600000,
-    "yillikBrutOran": 0.37,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 7000000,
-    "ustLimit": 8499999.99,
-    "vadesizdeKalacak": 700000,
-    "yillikBrutOran": 0.37,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 8500000,
-    "ustLimit": 9999999.99,
-    "vadesizdeKalacak": 900000,
-    "yillikBrutOran": 0.37,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 10000000,
-    "ustLimit": 14999999.99,
-    "vadesizdeKalacak": 1500000,
-    "yillikBrutOran": 0.37,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 15000000,
-    "ustLimit": 17999999.99,
-    "vadesizdeKalacak": 2000000,
-    "yillikBrutOran": 0.37,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Anadolubank Renkli Hesap",
-    "altLimit": 18000000,
-    "ustLimit": 20000000,
-    "vadesizdeKalacak": 2250000,
-    "yillikBrutOran": 0.37,
-    "not": "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 10500,
-    "ustLimit": 49999.99,
-    "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 50000,
-    "ustLimit": 99999.99,
-    "vadesizdeKalacak": 12500,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 100000,
-    "ustLimit": 249999.99,
-    "vadesizdeKalacak": 25000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 250000,
-    "ustLimit": 499999.99,
-    "vadesizdeKalacak": 50000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 500000,
-    "ustLimit": 749999.99,
-    "vadesizdeKalacak": 90000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 750000,
-    "ustLimit": 999999.99,
-    "vadesizdeKalacak": 140000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 1000000,
-    "ustLimit": 1249999.99,
-    "vadesizdeKalacak": 165000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 1250000,
-    "ustLimit": 1499999.99,
-    "vadesizdeKalacak": 175000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 1500000,
-    "ustLimit": 1749999.99,
-    "vadesizdeKalacak": 200000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 1750000,
-    "ustLimit": 1999999.99,
-    "vadesizdeKalacak": 250000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 2000000,
-    "ustLimit": 2499999.99,
-    "vadesizdeKalacak": 325000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 2500000,
-    "ustLimit": 2999999.99,
-    "vadesizdeKalacak": 350000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 3000000,
-    "ustLimit": 3999999.99,
-    "vadesizdeKalacak": 400000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 4000000,
-    "ustLimit": 4999999.99,
-    "vadesizdeKalacak": 500000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 5000000,
-    "ustLimit": 7499999.99,
-    "vadesizdeKalacak": 950000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 7500000,
-    "ustLimit": 9999999.99,
-    "vadesizdeKalacak": 1500000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 10000000,
-    "ustLimit": 12499999.99,
-    "vadesizdeKalacak": 2000000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 12500000,
-    "ustLimit": 14999999.99,
-    "vadesizdeKalacak": 2500000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 15000000,
-    "ustLimit": 17499999.99,
-    "vadesizdeKalacak": 3000000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "Burgan Bank ON Hesap",
-    "altLimit": 17500000,
-    "ustLimit": 20000000,
-    "vadesizdeKalacak": 3500000,
-    "yillikBrutOran": 0.37,
-    "not": "ON Extra / Plus ek faizi dahil değildir."
-  },
-  {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 20000,
     "ustLimit": 99999.99,
     "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 100000,
     "ustLimit": 249999.99,
     "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 250000,
     "ustLimit": 499999.99,
     "vadesizdeKalacak": 40000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 500000,
     "ustLimit": 749999.99,
     "vadesizdeKalacak": 70000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 750000,
     "ustLimit": 999999.99,
     "vadesizdeKalacak": 100000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 1000000,
     "ustLimit": 1499999.99,
     "vadesizdeKalacak": 125000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 1500000,
     "ustLimit": 1999999.99,
     "vadesizdeKalacak": 150000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 2000000,
     "ustLimit": 2999999.99,
     "vadesizdeKalacak": 200000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 3000000,
     "ustLimit": 4999999.99,
     "vadesizdeKalacak": 300000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 5000000,
     "ustLimit": 7499999.99,
     "vadesizdeKalacak": 600000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 7500000,
     "ustLimit": 9999999.99,
     "vadesizdeKalacak": 900000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 10000000,
     "ustLimit": 14999999.99,
     "vadesizdeKalacak": 1250000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "DenizBank Kaptan Hesap",
+    "banka": "DenizBank Kaptan Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 15000000,
     "ustLimit": 20000000,
     "vadesizdeKalacak": 1750000,
-    "yillikBrutOran": 0.38,
-    "not": "Standart oran. Faiz bandı vadesiz düşüldükten sonra kalan tutara göre seçilir."
+    "yillikBrutOran": 0.42,
+    "not": "Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir."
   },
   {
-    "banka": "Enpara Birikim Hesabı",
-    "altLimit": 0,
-    "ustLimit": 149999.99,
-    "vadesizdeKalacak": 0,
-    "yillikBrutOran": 0.29,
-    "not": "Girilen tutarın Enpara'daki toplam mevduatınız olduğu varsayılır. Ayın Enparalısı ek faizi dahil değildir."
-  },
-  {
-    "banka": "Enpara Birikim Hesabı",
-    "altLimit": 150000,
-    "ustLimit": 749999.99,
-    "vadesizdeKalacak": 0,
-    "yillikBrutOran": 0.32,
-    "not": "Girilen tutarın Enpara'daki toplam mevduatınız olduğu varsayılır. Ayın Enparalısı ek faizi dahil değildir."
-  },
-  {
-    "banka": "Enpara Birikim Hesabı",
-    "altLimit": 750000,
-    "ustLimit": 1499999.99,
-    "vadesizdeKalacak": 0,
-    "yillikBrutOran": 0.335,
-    "not": "Girilen tutarın Enpara'daki toplam mevduatınız olduğu varsayılır. Ayın Enparalısı ek faizi dahil değildir."
-  },
-  {
-    "banka": "Enpara Birikim Hesabı",
-    "altLimit": 1500000,
-    "ustLimit": 9999999999,
-    "vadesizdeKalacak": 0,
-    "yillikBrutOran": 0.345,
-    "not": "Girilen tutarın Enpara'daki toplam mevduatınız olduğu varsayılır. Ayın Enparalısı ek faizi dahil değildir."
-  },
-  {
-    "banka": "Fibabanka Kiraz Hesap",
-    "altLimit": 25000,
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 10500,
     "ustLimit": 49999.99,
     "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.33,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 50000,
     "ustLimit": 99999.99,
-    "vadesizdeKalacak": 15000,
-    "yillikBrutOran": 0.33,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "vadesizdeKalacak": 12500,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 100000,
     "ustLimit": 249999.99,
     "vadesizdeKalacak": 25000,
-    "yillikBrutOran": 0.33,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 250000,
     "ustLimit": 499999.99,
     "vadesizdeKalacak": 50000,
-    "yillikBrutOran": 0.33,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 500000,
-    "ustLimit": 584999.99,
-    "vadesizdeKalacak": 85000,
-    "yillikBrutOran": 0.33,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "ustLimit": 749999.99,
+    "vadesizdeKalacak": 90000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
-    "altLimit": 585000,
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 750000,
     "ustLimit": 999999.99,
-    "vadesizdeKalacak": 85000,
-    "yillikBrutOran": 0.35,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "vadesizdeKalacak": 140000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 1000000,
-    "ustLimit": 1999999.99,
+    "ustLimit": 1249999.99,
+    "vadesizdeKalacak": 165000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
+  },
+  {
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 1250000,
+    "ustLimit": 1499999.99,
     "vadesizdeKalacak": 175000,
-    "yillikBrutOran": 0.35,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 1500000,
+    "ustLimit": 1749999.99,
+    "vadesizdeKalacak": 200000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
+  },
+  {
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 1750000,
+    "ustLimit": 1999999.99,
+    "vadesizdeKalacak": 250000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
+  },
+  {
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 2000000,
-    "ustLimit": 2999999.99,
-    "vadesizdeKalacak": 300000,
-    "yillikBrutOran": 0.35,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "ustLimit": 2499999.99,
+    "vadesizdeKalacak": 325000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 2500000,
+    "ustLimit": 2999999.99,
+    "vadesizdeKalacak": 350000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
+  },
+  {
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 3000000,
     "ustLimit": 3999999.99,
     "vadesizdeKalacak": 400000,
-    "yillikBrutOran": 0.35,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 4000000,
-    "ustLimit": 4499999.99,
-    "vadesizdeKalacak": 500000,
-    "yillikBrutOran": 0.35,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
-  },
-  {
-    "banka": "Fibabanka Kiraz Hesap",
-    "altLimit": 4500000,
     "ustLimit": 4999999.99,
     "vadesizdeKalacak": 500000,
-    "yillikBrutOran": 0.37,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 5000000,
     "ustLimit": 7499999.99,
-    "vadesizdeKalacak": 750000,
-    "yillikBrutOran": 0.37,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "vadesizdeKalacak": 950000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 7500000,
     "ustLimit": 9999999.99,
-    "vadesizdeKalacak": 1000000,
-    "yillikBrutOran": 0.37,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "vadesizdeKalacak": 1500000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 10000000,
     "ustLimit": 12499999.99,
-    "vadesizdeKalacak": 1250000,
-    "yillikBrutOran": 0.37,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
+    "vadesizdeKalacak": 2000000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Fibabanka Kiraz Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 12500000,
-    "ustLimit": 15000000,
-    "vadesizdeKalacak": 1500000,
-    "yillikBrutOran": 0.37,
-    "not": "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir."
-  },
-  {
-    "banka": "Garanti BBVA Yanımda Hesap",
-    "altLimit": 10000,
-    "ustLimit": 100000,
-    "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.1,
-    "not": "Yayımlanan standart gecelik TL oranı."
-  },
-  {
-    "banka": "Garanti BBVA Yanımda Hesap",
-    "altLimit": 100000.01,
-    "ustLimit": 250000,
-    "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.1,
-    "not": "Yayımlanan standart gecelik TL oranı."
-  },
-  {
-    "banka": "Garanti BBVA Yanımda Hesap",
-    "altLimit": 250000.01,
-    "ustLimit": 500000,
-    "vadesizdeKalacak": 35000,
-    "yillikBrutOran": 0.1,
-    "not": "Yayımlanan standart gecelik TL oranı."
-  },
-  {
-    "banka": "Garanti BBVA Yanımda Hesap",
-    "altLimit": 500000.01,
-    "ustLimit": 1000000,
-    "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.1,
-    "not": "Yayımlanan standart gecelik TL oranı."
-  },
-  {
-    "banka": "Garanti BBVA Yanımda Hesap",
-    "altLimit": 1000000.01,
-    "ustLimit": 2000000,
-    "vadesizdeKalacak": 150000,
-    "yillikBrutOran": 0.1,
-    "not": "Yayımlanan standart gecelik TL oranı."
-  },
-  {
-    "banka": "Garanti BBVA Yanımda Hesap",
-    "altLimit": 2000000.01,
-    "ustLimit": 3000000,
-    "vadesizdeKalacak": 250000,
-    "yillikBrutOran": 0.1,
-    "not": "Yayımlanan standart gecelik TL oranı."
-  },
-  {
-    "banka": "Garanti BBVA Yanımda Hesap",
-    "altLimit": 3000000.01,
-    "ustLimit": 5000000,
-    "vadesizdeKalacak": 350000,
-    "yillikBrutOran": 0.1,
-    "not": "Yayımlanan standart gecelik TL oranı."
-  },
-  {
-    "banka": "HSBC Modern Hesap",
-    "altLimit": 0,
-    "ustLimit": 250000,
-    "vadesizdeKalacak": 30000,
-    "yillikBrutOran": 0.07,
-    "not": "Genel bireysel oran; Premier ve hoş geldin hariç. Faizlenen tutar en fazla 10 milyon TL."
-  },
-  {
-    "banka": "HSBC Modern Hesap",
-    "altLimit": 250000.01,
-    "ustLimit": 500000,
-    "vadesizdeKalacak": 60000,
-    "yillikBrutOran": 0.07,
-    "not": "Genel bireysel oran; Premier ve hoş geldin hariç. Faizlenen tutar en fazla 10 milyon TL."
-  },
-  {
-    "banka": "HSBC Modern Hesap",
-    "altLimit": 500000.01,
-    "ustLimit": 1000000,
-    "vadesizdeKalacak": 100000,
-    "yillikBrutOran": 0.07,
-    "not": "Genel bireysel oran; Premier ve hoş geldin hariç. Faizlenen tutar en fazla 10 milyon TL."
-  },
-  {
-    "banka": "HSBC Modern Hesap",
-    "altLimit": 1000000.01,
-    "ustLimit": 1500000,
-    "vadesizdeKalacak": 125000,
-    "yillikBrutOran": 0.07,
-    "not": "Genel bireysel oran; Premier ve hoş geldin hariç. Faizlenen tutar en fazla 10 milyon TL."
-  },
-  {
-    "banka": "HSBC Modern Hesap",
-    "altLimit": 1500000.01,
-    "ustLimit": 2500000,
-    "vadesizdeKalacak": 175000,
-    "yillikBrutOran": 0.07,
-    "not": "Genel bireysel oran; Premier ve hoş geldin hariç. Faizlenen tutar en fazla 10 milyon TL."
-  },
-  {
-    "banka": "HSBC Modern Hesap",
-    "altLimit": 2500000.01,
-    "ustLimit": 3500000,
-    "vadesizdeKalacak": 250000,
-    "yillikBrutOran": 0.07,
-    "not": "Genel bireysel oran; Premier ve hoş geldin hariç. Faizlenen tutar en fazla 10 milyon TL."
-  },
-  {
-    "banka": "HSBC Modern Hesap",
-    "altLimit": 3500000.01,
-    "ustLimit": 5000000,
-    "vadesizdeKalacak": 350000,
-    "yillikBrutOran": 0.07,
-    "not": "Genel bireysel oran; Premier ve hoş geldin hariç. Faizlenen tutar en fazla 10 milyon TL."
-  },
-  {
-    "banka": "HSBC Modern Hesap",
-    "altLimit": 5000000.01,
-    "ustLimit": 7500000,
-    "vadesizdeKalacak": 500000,
-    "yillikBrutOran": 0.07,
-    "not": "Genel bireysel oran; Premier ve hoş geldin hariç. Faizlenen tutar en fazla 10 milyon TL."
-  },
-  {
-    "banka": "HSBC Modern Hesap",
-    "altLimit": 7500000.01,
-    "ustLimit": 11000000,
-    "vadesizdeKalacak": 1000000,
-    "yillikBrutOran": 0.07,
-    "not": "Genel bireysel oran; Premier ve hoş geldin hariç. Faizlenen tutar en fazla 10 milyon TL."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 5000,
-    "ustLimit": 49999.99,
-    "vadesizdeKalacak": 5000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 50000,
-    "ustLimit": 99999.99,
-    "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 100000,
-    "ustLimit": 249999.99,
-    "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 250000,
-    "ustLimit": 499999.99,
-    "vadesizdeKalacak": 40000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 500000,
-    "ustLimit": 999999.99,
-    "vadesizdeKalacak": 85000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 1000000,
-    "ustLimit": 1999999.99,
-    "vadesizdeKalacak": 175000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 2000000,
-    "ustLimit": 2999999.99,
-    "vadesizdeKalacak": 285000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 3000000,
-    "ustLimit": 4999999.99,
-    "vadesizdeKalacak": 400000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 5000000,
-    "ustLimit": 7499999.99,
-    "vadesizdeKalacak": 650000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 7500000,
-    "ustLimit": 9999999.99,
-    "vadesizdeKalacak": 1000000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 10000000,
     "ustLimit": 14999999.99,
-    "vadesizdeKalacak": 1500000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
+    "vadesizdeKalacak": 2500000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "ING Turuncu Hesap",
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 15000000,
-    "ustLimit": 19999999.99,
-    "vadesizdeKalacak": 2000000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 20000000,
-    "ustLimit": 24999999.99,
-    "vadesizdeKalacak": 2250000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 25000000,
-    "ustLimit": 34999999.99,
+    "ustLimit": 17499999.99,
     "vadesizdeKalacak": 3000000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "ING Turuncu Hesap",
-    "altLimit": 35000000,
-    "ustLimit": 9999999999,
-    "vadesizdeKalacak": 3000000,
-    "yillikBrutOran": 0.23,
-    "not": "Hoş geldin ve ek ürün faizleri hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 0,
-    "ustLimit": 25000,
-    "vadesizdeKalacak": 7500,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 25000.01,
-    "ustLimit": 50000,
-    "vadesizdeKalacak": 7500,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 50000.01,
-    "ustLimit": 100000,
-    "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 100000.01,
-    "ustLimit": 250000,
-    "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 250000.01,
-    "ustLimit": 500000,
-    "vadesizdeKalacak": 40000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 500000.01,
-    "ustLimit": 750000,
-    "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 750000.01,
-    "ustLimit": 1000000,
-    "vadesizdeKalacak": 125000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 1000000.01,
-    "ustLimit": 2000000,
-    "vadesizdeKalacak": 200000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 2000000.01,
-    "ustLimit": 3000000,
-    "vadesizdeKalacak": 350000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 3000000.01,
-    "ustLimit": 4000000,
-    "vadesizdeKalacak": 450000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 4000000.01,
-    "ustLimit": 5000000,
-    "vadesizdeKalacak": 600000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 5000000.01,
-    "ustLimit": 6000000,
-    "vadesizdeKalacak": 750000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 6000000.01,
-    "ustLimit": 7000000,
-    "vadesizdeKalacak": 900000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 7000000.01,
-    "ustLimit": 10000000,
-    "vadesizdeKalacak": 1000000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 10000000.01,
+    "banka": "Burgan Bank Güldüren Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 17500000,
     "ustLimit": 20000000,
-    "vadesizdeKalacak": 1500000,
-    "yillikBrutOran": 0.35,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
+    "vadesizdeKalacak": 3500000,
+    "yillikBrutOran": 0.425,
+    "not": "Burgan Bank şube kanalı. ON Extra ek oranı değil."
   },
   {
-    "banka": "Odeabank Oksijen Hesap",
-    "altLimit": 20000000.01,
-    "ustLimit": 25000000,
-    "vadesizdeKalacak": 2000000,
-    "yillikBrutOran": 0.13,
-    "not": "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç."
-  },
-  {
-    "banka": "Yapı Kredi Sınırsız Hesap",
-    "altLimit": 10000,
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
+    "altLimit": 25000,
     "ustLimit": 49999.99,
-    "vadesizdeKalacak": 5000,
-    "yillikBrutOran": 0.34,
-    "not": "Şartsız devam oranı. Ek ürün ve kampanya faizi hariç."
-  },
-  {
-    "banka": "Yapı Kredi Sınırsız Hesap",
-    "altLimit": 50000,
-    "ustLimit": 99999.99,
     "vadesizdeKalacak": 10000,
-    "yillikBrutOran": 0.34,
-    "not": "Şartsız devam oranı. Ek ürün ve kampanya faizi hariç."
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
   },
   {
-    "banka": "Yapı Kredi Sınırsız Hesap",
-    "altLimit": 100000,
-    "ustLimit": 249999.99,
-    "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.34,
-    "not": "Şartsız devam oranı. Ek ürün ve kampanya faizi hariç."
-  },
-  {
-    "banka": "Yapı Kredi Sınırsız Hesap",
-    "altLimit": 250000,
-    "ustLimit": 499999.99,
-    "vadesizdeKalacak": 40000,
-    "yillikBrutOran": 0.34,
-    "not": "Şartsız devam oranı. Ek ürün ve kampanya faizi hariç."
-  },
-  {
-    "banka": "Yapı Kredi Sınırsız Hesap",
-    "altLimit": 500000,
-    "ustLimit": 999999.99,
-    "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.34,
-    "not": "Şartsız devam oranı. Ek ürün ve kampanya faizi hariç."
-  },
-  {
-    "banka": "Yapı Kredi Sınırsız Hesap",
-    "altLimit": 1000000,
-    "ustLimit": 1999999.99,
-    "vadesizdeKalacak": 150000,
-    "yillikBrutOran": 0.34,
-    "not": "Şartsız devam oranı. Ek ürün ve kampanya faizi hariç."
-  },
-  {
-    "banka": "Yapı Kredi Sınırsız Hesap",
-    "altLimit": 2000000,
-    "ustLimit": 2999999.99,
-    "vadesizdeKalacak": 250000,
-    "yillikBrutOran": 0.34,
-    "not": "Şartsız devam oranı. Ek ürün ve kampanya faizi hariç."
-  },
-  {
-    "banka": "Yapı Kredi Sınırsız Hesap",
-    "altLimit": 3000000,
-    "ustLimit": 4999999.99,
-    "vadesizdeKalacak": 400000,
-    "yillikBrutOran": 0.34,
-    "not": "Şartsız devam oranı. Ek ürün ve kampanya faizi hariç."
-  },
-  {
-    "banka": "Yapı Kredi Sınırsız Hesap",
-    "altLimit": 5000000,
-    "ustLimit": 10000000,
-    "vadesizdeKalacak": 700000,
-    "yillikBrutOran": 0.34,
-    "not": "Şartsız devam oranı. Ek ürün ve kampanya faizi hariç."
-  },
-  {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
     "altLimit": 50000,
     "ustLimit": 99999.99,
     "vadesizdeKalacak": 15000,
-    "yillikBrutOran": 0.26,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
     "altLimit": 100000,
-    "ustLimit": 119999.99,
-    "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.26,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
-  },
-  {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
-    "altLimit": 120000,
     "ustLimit": 249999.99,
-    "vadesizdeKalacak": 20000,
-    "yillikBrutOran": 0.3,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "vadesizdeKalacak": 25000,
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
     "altLimit": 250000,
-    "ustLimit": 299999.99,
-    "vadesizdeKalacak": 50000,
-    "yillikBrutOran": 0.3,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
-  },
-  {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
-    "altLimit": 300000,
     "ustLimit": 499999.99,
     "vadesizdeKalacak": 50000,
-    "yillikBrutOran": 0.33,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
     "altLimit": 500000,
-    "ustLimit": 574999.99,
-    "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.33,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "ustLimit": 999999.99,
+    "vadesizdeKalacak": 85000,
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
-    "altLimit": 575000,
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
+    "altLimit": 1000000,
+    "ustLimit": 1999999.99,
+    "vadesizdeKalacak": 175000,
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
+  },
+  {
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
+    "altLimit": 2000000,
+    "ustLimit": 2999999.99,
+    "vadesizdeKalacak": 300000,
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
+  },
+  {
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
+    "altLimit": 3000000,
+    "ustLimit": 3999999.99,
+    "vadesizdeKalacak": 400000,
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
+  },
+  {
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
+    "altLimit": 4000000,
+    "ustLimit": 4999999.99,
+    "vadesizdeKalacak": 500000,
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
+  },
+  {
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
+    "altLimit": 5000000,
+    "ustLimit": 7499999.99,
+    "vadesizdeKalacak": 750000,
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
+  },
+  {
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
+    "altLimit": 7500000,
+    "ustLimit": 9999999.99,
+    "vadesizdeKalacak": 1000000,
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
+  },
+  {
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
+    "altLimit": 10000000,
+    "ustLimit": 12499999.99,
+    "vadesizdeKalacak": 1250000,
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
+  },
+  {
+    "banka": "Fibabanka Kiraz Hesap — Tanışma",
+    "tanismaGun": 60,
+    "altLimit": 12500000,
+    "ustLimit": 15000000,
+    "vadesizdeKalacak": 1500000,
+    "yillikBrutOran": 0.42,
+    "not": "Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 5000,
+    "ustLimit": 49999.99,
+    "vadesizdeKalacak": 5000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 50000,
+    "ustLimit": 99999.99,
+    "vadesizdeKalacak": 10000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 100000,
+    "ustLimit": 249999.99,
+    "vadesizdeKalacak": 20000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 250000,
+    "ustLimit": 499999.99,
+    "vadesizdeKalacak": 40000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 500000,
+    "ustLimit": 999999.99,
+    "vadesizdeKalacak": 85000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 1000000,
+    "ustLimit": 1999999.99,
+    "vadesizdeKalacak": 175000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 2000000,
+    "ustLimit": 2999999.99,
+    "vadesizdeKalacak": 285000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 3000000,
+    "ustLimit": 4999999.99,
+    "vadesizdeKalacak": 400000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 5000000,
+    "ustLimit": 7499999.99,
+    "vadesizdeKalacak": 650000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 7500000,
+    "ustLimit": 9999999.99,
+    "vadesizdeKalacak": 1000000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 10000000,
+    "ustLimit": 14999999.99,
+    "vadesizdeKalacak": 1500000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 15000000,
+    "ustLimit": 19999999.99,
+    "vadesizdeKalacak": 2000000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 20000000,
+    "ustLimit": 24999999.99,
+    "vadesizdeKalacak": 2250000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "ING Turuncu Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 25000000,
+    "ustLimit": 34999999.99,
+    "vadesizdeKalacak": 3000000,
+    "yillikBrutOran": 0.42,
+    "not": "ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 0,
+    "ustLimit": 25000,
+    "vadesizdeKalacak": 7500,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 25000.01,
+    "ustLimit": 50000,
+    "vadesizdeKalacak": 7500,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 50000.01,
+    "ustLimit": 100000,
+    "vadesizdeKalacak": 10000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 100000.01,
+    "ustLimit": 250000,
+    "vadesizdeKalacak": 20000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 250000.01,
+    "ustLimit": 500000,
+    "vadesizdeKalacak": 40000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 500000.01,
+    "ustLimit": 750000,
+    "vadesizdeKalacak": 75000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 750000.01,
+    "ustLimit": 1000000,
+    "vadesizdeKalacak": 125000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 1000000.01,
+    "ustLimit": 2000000,
+    "vadesizdeKalacak": 200000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 2000000.01,
+    "ustLimit": 3000000,
+    "vadesizdeKalacak": 350000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 3000000.01,
+    "ustLimit": 4000000,
+    "vadesizdeKalacak": 450000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 4000000.01,
+    "ustLimit": 5000000,
+    "vadesizdeKalacak": 600000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 5000000.01,
+    "ustLimit": 6000000,
+    "vadesizdeKalacak": 750000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 6000000.01,
+    "ustLimit": 7000000,
+    "vadesizdeKalacak": 900000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 7000000.01,
+    "ustLimit": 10000000,
+    "vadesizdeKalacak": 1000000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 10000000.01,
+    "ustLimit": 20000000,
+    "vadesizdeKalacak": 1500000,
+    "yillikBrutOran": 0.42,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Odeabank Oksijen Hesap — Tanışma",
+    "tanismaGun": 100,
+    "altLimit": 20000000.01,
+    "ustLimit": 25000000,
+    "vadesizdeKalacak": 2000000,
+    "yillikBrutOran": 0.145,
+    "not": "Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 20000,
+    "ustLimit": 250000,
+    "vadesizdeKalacak": 20000,
+    "yillikBrutOran": 0.42,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 250000.01,
+    "ustLimit": 500000,
+    "vadesizdeKalacak": 40000,
+    "yillikBrutOran": 0.42,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 500000.01,
+    "ustLimit": 1000000,
+    "vadesizdeKalacak": 75000,
+    "yillikBrutOran": 0.42,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 1000000.01,
+    "ustLimit": 1500000,
+    "vadesizdeKalacak": 150000,
+    "yillikBrutOran": 0.42,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 1500000.01,
+    "ustLimit": 2000000,
+    "vadesizdeKalacak": 175000,
+    "yillikBrutOran": 0.42,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 2000000.01,
+    "ustLimit": 3000000,
+    "vadesizdeKalacak": 250000,
+    "yillikBrutOran": 0.42,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 3000000.01,
+    "ustLimit": 4000000,
+    "vadesizdeKalacak": 350000,
+    "yillikBrutOran": 0.42,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 4000000.01,
+    "ustLimit": 5000000,
+    "vadesizdeKalacak": 450000,
+    "yillikBrutOran": 0.42,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 5000000.01,
+    "ustLimit": 7500000,
+    "vadesizdeKalacak": 600000,
+    "yillikBrutOran": 0.42,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 7500000.01,
+    "ustLimit": 10000000,
+    "vadesizdeKalacak": 900000,
+    "yillikBrutOran": 0.42,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 10000000.01,
+    "ustLimit": 15000000,
+    "vadesizdeKalacak": 1500000,
+    "yillikBrutOran": 0.42,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 15000000.01,
+    "ustLimit": 250000000,
+    "vadesizdeKalacak": 2500000,
+    "yillikBrutOran": 0.4,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Alternatifbank VOV Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 250000000.01,
+    "ustLimit": 9999999999,
+    "vadesizdeKalacak": 25000000,
+    "yillikBrutOran": 0.4,
+    "not": "İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Yapı Kredi Sınırsız Hesap — Tanışma",
+    "tanismaGun": 30,
+    "altLimit": 10000,
+    "ustLimit": 49999.99,
+    "vadesizdeKalacak": 5000,
+    "yillikBrutOran": 0.4025,
+    "not": "Kampanyanın ilk dönemi. Devam oranı ve ek ürünler hariç."
+  },
+  {
+    "banka": "Yapı Kredi Sınırsız Hesap — Tanışma",
+    "tanismaGun": 30,
+    "altLimit": 50000,
+    "ustLimit": 99999.99,
+    "vadesizdeKalacak": 10000,
+    "yillikBrutOran": 0.4025,
+    "not": "Kampanyanın ilk dönemi. Devam oranı ve ek ürünler hariç."
+  },
+  {
+    "banka": "Yapı Kredi Sınırsız Hesap — Tanışma",
+    "tanismaGun": 30,
+    "altLimit": 100000,
+    "ustLimit": 249999.99,
+    "vadesizdeKalacak": 20000,
+    "yillikBrutOran": 0.4025,
+    "not": "Kampanyanın ilk dönemi. Devam oranı ve ek ürünler hariç."
+  },
+  {
+    "banka": "Yapı Kredi Sınırsız Hesap — Tanışma",
+    "tanismaGun": 30,
+    "altLimit": 250000,
+    "ustLimit": 499999.99,
+    "vadesizdeKalacak": 40000,
+    "yillikBrutOran": 0.4025,
+    "not": "Kampanyanın ilk dönemi. Devam oranı ve ek ürünler hariç."
+  },
+  {
+    "banka": "Yapı Kredi Sınırsız Hesap — Tanışma",
+    "tanismaGun": 30,
+    "altLimit": 500000,
     "ustLimit": 999999.99,
     "vadesizdeKalacak": 75000,
-    "yillikBrutOran": 0.34,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "yillikBrutOran": 0.4025,
+    "not": "Kampanyanın ilk dönemi. Devam oranı ve ek ürünler hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "banka": "Yapı Kredi Sınırsız Hesap — Tanışma",
+    "tanismaGun": 30,
     "altLimit": 1000000,
-    "ustLimit": 1199999.99,
-    "vadesizdeKalacak": 200000,
-    "yillikBrutOran": 0.34,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "ustLimit": 1999999.99,
+    "vadesizdeKalacak": 150000,
+    "yillikBrutOran": 0.4025,
+    "not": "Kampanyanın ilk dönemi. Devam oranı ve ek ürünler hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
-    "altLimit": 1200000,
+    "banka": "Yapı Kredi Sınırsız Hesap — Tanışma",
+    "tanismaGun": 30,
+    "altLimit": 2000000,
     "ustLimit": 2999999.99,
-    "vadesizdeKalacak": 200000,
-    "yillikBrutOran": 0.365,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "vadesizdeKalacak": 250000,
+    "yillikBrutOran": 0.4025,
+    "not": "Kampanyanın ilk dönemi. Devam oranı ve ek ürünler hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "banka": "Yapı Kredi Sınırsız Hesap — Tanışma",
+    "tanismaGun": 30,
     "altLimit": 3000000,
-    "ustLimit": 3499999.99,
-    "vadesizdeKalacak": 500000,
-    "yillikBrutOran": 0.365,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "ustLimit": 4999999.99,
+    "vadesizdeKalacak": 400000,
+    "yillikBrutOran": 0.4025,
+    "not": "Kampanyanın ilk dönemi. Devam oranı ve ek ürünler hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
-    "altLimit": 3500000,
+    "banka": "Yapı Kredi Sınırsız Hesap — Tanışma",
+    "tanismaGun": 30,
+    "altLimit": 5000000,
+    "ustLimit": 10000000,
+    "vadesizdeKalacak": 700000,
+    "yillikBrutOran": 0.4025,
+    "not": "Kampanyanın ilk dönemi. Devam oranı ve ek ürünler hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 15000,
+    "ustLimit": 49999.99,
+    "vadesizdeKalacak": 7500,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 50000,
+    "ustLimit": 99999.99,
+    "vadesizdeKalacak": 10000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 100000,
+    "ustLimit": 249999.99,
+    "vadesizdeKalacak": 20000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 250000,
+    "ustLimit": 499999.99,
+    "vadesizdeKalacak": 40000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 500000,
+    "ustLimit": 999999.99,
+    "vadesizdeKalacak": 75000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 1000000,
+    "ustLimit": 1999999.99,
+    "vadesizdeKalacak": 150000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 2000000,
+    "ustLimit": 2999999.99,
+    "vadesizdeKalacak": 300000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 3000000,
+    "ustLimit": 3999999.99,
+    "vadesizdeKalacak": 400000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 4000000,
+    "ustLimit": 4999999.99,
+    "vadesizdeKalacak": 500000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 5000000,
+    "ustLimit": 6999999.99,
+    "vadesizdeKalacak": 600000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 7000000,
+    "ustLimit": 8499999.99,
+    "vadesizdeKalacak": 700000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
+  },
+  {
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 8500000,
     "ustLimit": 9999999.99,
-    "vadesizdeKalacak": 500000,
-    "yillikBrutOran": 0.37,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "vadesizdeKalacak": 900000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
     "altLimit": 10000000,
-    "ustLimit": 11249999.99,
-    "vadesizdeKalacak": 1250000,
-    "yillikBrutOran": 0.37,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "ustLimit": 14999999.99,
+    "vadesizdeKalacak": 1500000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
-    "altLimit": 11250000,
-    "ustLimit": 19999999.99,
-    "vadesizdeKalacak": 1250000,
-    "yillikBrutOran": 0.375,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 15000000,
+    "ustLimit": 17999999.99,
+    "vadesizdeKalacak": 2000000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
-    "altLimit": 20000000,
-    "ustLimit": 49999999.99,
-    "vadesizdeKalacak": 3000000,
-    "yillikBrutOran": 0.375,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "banka": "Anadolubank Renkli Hesap — Tanışma",
+    "tanismaGun": 90,
+    "altLimit": 18000000,
+    "ustLimit": 20000000,
+    "vadesizdeKalacak": 2250000,
+    "yillikBrutOran": 0.43,
+    "not": "Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
-    "altLimit": 50000000,
-    "ustLimit": 54999999.99,
-    "vadesizdeKalacak": 5000000,
-    "yillikBrutOran": 0.375,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "banka": "HSBC Modern Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 0,
+    "ustLimit": 250000,
+    "vadesizdeKalacak": 30000,
+    "yillikBrutOran": 0.405,
+    "not": "İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
-    "altLimit": 55000000,
-    "ustLimit": 99999999.99,
-    "vadesizdeKalacak": 5000000,
-    "yillikBrutOran": 0.38,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "banka": "HSBC Modern Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 250000.01,
+    "ustLimit": 500000,
+    "vadesizdeKalacak": 60000,
+    "yillikBrutOran": 0.405,
+    "not": "İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç."
   },
   {
-    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
-    "altLimit": 100000000,
-    "ustLimit": 9999999999,
-    "vadesizdeKalacak": 10000000,
-    "yillikBrutOran": 0.38,
-    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir."
+    "banka": "HSBC Modern Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 500000.01,
+    "ustLimit": 1000000,
+    "vadesizdeKalacak": 100000,
+    "yillikBrutOran": 0.405,
+    "not": "İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç."
+  },
+  {
+    "banka": "HSBC Modern Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 1000000.01,
+    "ustLimit": 1500000,
+    "vadesizdeKalacak": 125000,
+    "yillikBrutOran": 0.405,
+    "not": "İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç."
+  },
+  {
+    "banka": "HSBC Modern Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 1500000.01,
+    "ustLimit": 2500000,
+    "vadesizdeKalacak": 175000,
+    "yillikBrutOran": 0.405,
+    "not": "İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç."
+  },
+  {
+    "banka": "HSBC Modern Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 2500000.01,
+    "ustLimit": 3500000,
+    "vadesizdeKalacak": 250000,
+    "yillikBrutOran": 0.405,
+    "not": "İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç."
+  },
+  {
+    "banka": "HSBC Modern Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 3500000.01,
+    "ustLimit": 5000000,
+    "vadesizdeKalacak": 350000,
+    "yillikBrutOran": 0.405,
+    "not": "İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç."
+  },
+  {
+    "banka": "HSBC Modern Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 5000000.01,
+    "ustLimit": 7500000,
+    "vadesizdeKalacak": 500000,
+    "yillikBrutOran": 0.405,
+    "not": "İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç."
+  },
+  {
+    "banka": "HSBC Modern Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 7500000.01,
+    "ustLimit": 11000000,
+    "vadesizdeKalacak": 1000000,
+    "yillikBrutOran": 0.405,
+    "not": "İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 0,
+    "ustLimit": 49999.99,
+    "vadesizdeKalacak": 7500,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 50000,
+    "ustLimit": 74999.99,
+    "vadesizdeKalacak": 10000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 75000,
+    "ustLimit": 99999.99,
+    "vadesizdeKalacak": 12500,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 100000,
+    "ustLimit": 249999.99,
+    "vadesizdeKalacak": 15000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 250000,
+    "ustLimit": 349999.99,
+    "vadesizdeKalacak": 30000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 350000,
+    "ustLimit": 499999.99,
+    "vadesizdeKalacak": 40000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 500000,
+    "ustLimit": 749999.99,
+    "vadesizdeKalacak": 60000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 750000,
+    "ustLimit": 999999.99,
+    "vadesizdeKalacak": 75000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 1000000,
+    "ustLimit": 1999999.99,
+    "vadesizdeKalacak": 150000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 2000000,
+    "ustLimit": 2499999.99,
+    "vadesizdeKalacak": 200000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 2500000,
+    "ustLimit": 3499999.99,
+    "vadesizdeKalacak": 300000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 3500000,
+    "ustLimit": 4999999.99,
+    "vadesizdeKalacak": 400000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 5000000,
+    "ustLimit": 7499999.99,
+    "vadesizdeKalacak": 600000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "QNB Kazandıran Günlük Hesap — Tanışma",
+    "tanismaGun": 45,
+    "altLimit": 7500000,
+    "ustLimit": 9999999.99,
+    "vadesizdeKalacak": 850000,
+    "yillikBrutOran": 0.42,
+    "not": "Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç."
+  },
+  {
+    "banka": "VakıfBank ARI Hesabı — Tanışma",
+    "tanismaGun": 30,
+    "altLimit": 50000,
+    "ustLimit": 50000,
+    "vadesizdeKalacak": 0,
+    "yillikBrutOran": 0.385,
+    "not": "İlk tanışma dönemi. 25 milyon TL üzeri oran ve temdit faizi hariç.",
+    "vadesizHesaplamaTipi": "yuzde",
+    "vadesizOran": 20
+  },
+  {
+    "banka": "VakıfBank ARI Hesabı — Tanışma",
+    "tanismaGun": 30,
+    "altLimit": 50000.01,
+    "ustLimit": 25000000,
+    "vadesizdeKalacak": 0,
+    "yillikBrutOran": 0.385,
+    "not": "İlk tanışma dönemi. 25 milyon TL üzeri oran ve temdit faizi hariç.",
+    "vadesizHesaplamaTipi": "yuzde",
+    "vadesizOran": 10
+  },
+  {
+    "banka": "Şekerbank Gece Gündüz Hesabı — Tanışma",
+    "tanismaGun": 32,
+    "altLimit": 5000,
+    "ustLimit": 49999.99,
+    "vadesizdeKalacak": 5000,
+    "yillikBrutOran": 0.425,
+    "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Şekerbank Gece Gündüz Hesabı — Tanışma",
+    "tanismaGun": 32,
+    "altLimit": 50000,
+    "ustLimit": 99999.99,
+    "vadesizdeKalacak": 12000,
+    "yillikBrutOran": 0.425,
+    "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Şekerbank Gece Gündüz Hesabı — Tanışma",
+    "tanismaGun": 32,
+    "altLimit": 100000,
+    "ustLimit": 249999.99,
+    "vadesizdeKalacak": 25000,
+    "yillikBrutOran": 0.425,
+    "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Şekerbank Gece Gündüz Hesabı — Tanışma",
+    "tanismaGun": 32,
+    "altLimit": 250000,
+    "ustLimit": 499999.99,
+    "vadesizdeKalacak": 47500,
+    "yillikBrutOran": 0.425,
+    "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Şekerbank Gece Gündüz Hesabı — Tanışma",
+    "tanismaGun": 32,
+    "altLimit": 500000,
+    "ustLimit": 999999.99,
+    "vadesizdeKalacak": 95000,
+    "yillikBrutOran": 0.425,
+    "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Şekerbank Gece Gündüz Hesabı — Tanışma",
+    "tanismaGun": 32,
+    "altLimit": 1000000,
+    "ustLimit": 2999999.99,
+    "vadesizdeKalacak": 250000,
+    "yillikBrutOran": 0.425,
+    "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Şekerbank Gece Gündüz Hesabı — Tanışma",
+    "tanismaGun": 32,
+    "altLimit": 3000000,
+    "ustLimit": 4999999.99,
+    "vadesizdeKalacak": 450000,
+    "yillikBrutOran": 0.425,
+    "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Şekerbank Gece Gündüz Hesabı — Tanışma",
+    "tanismaGun": 32,
+    "altLimit": 5000000,
+    "ustLimit": 7499999.99,
+    "vadesizdeKalacak": 700000,
+    "yillikBrutOran": 0.425,
+    "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Şekerbank Gece Gündüz Hesabı — Tanışma",
+    "tanismaGun": 32,
+    "altLimit": 7500000,
+    "ustLimit": 9999999.99,
+    "vadesizdeKalacak": 1000000,
+    "yillikBrutOran": 0.425,
+    "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Şekerbank Gece Gündüz Hesabı — Tanışma",
+    "tanismaGun": 32,
+    "altLimit": 10000000,
+    "ustLimit": 14999999.99,
+    "vadesizdeKalacak": 1500000,
+    "yillikBrutOran": 0.425,
+    "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Şekerbank Gece Gündüz Hesabı — Tanışma",
+    "tanismaGun": 32,
+    "altLimit": 15000000,
+    "ustLimit": 19999999,
+    "vadesizdeKalacak": 2200000,
+    "yillikBrutOran": 0.425,
+    "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
   }
 ]

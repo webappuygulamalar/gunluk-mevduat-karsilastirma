@@ -7,7 +7,6 @@ const { test } = require("node:test");
 const root = path.join(__dirname,"..");
 const entries = JSON.parse(fs.readFileSync(path.join(root,"data/banks.json"),"utf8"));
 const script = fs.readFileSync(path.join(root,"app.js"),"utf8");
-const name = "Hadi Katılım Bankası";
 
 function load(data) {
   const inputs = new Map();
@@ -21,47 +20,50 @@ function load(data) {
   return { ctx, inputs };
 }
 
-test("Hadi is first, comparison excludes below-the-line promotional or fund-backed rows", async () => {
+test("Welcome is the only comparison: old rates and fund-backed rows cannot appear", async () => {
   const stale = [
-    { ...entries[0], banka:"TOM Bank" },
+    { ...entries[0], banka:"DenizBank Kaptan Hesap" },
+    { ...entries[0], banka:"Hadi Katılım Bankası" },
     { ...entries[0], banka:"Fibabanka Fonlu Kiraz" },
-    { ...entries[0], banka:"Koşullu örnek", gerekliFonBakiyesi:1 },
-    { ...entries[0], banka:"QNB" },
+    { ...entries[0], banka:"Koşullu örnek — Tanışma", gerekliFonBakiyesi:1 },
+    { ...entries[0], banka:"Standart örnek — Tanışma", tanismaGun:null },
   ];
   for (const amount of ["5000", "100000"]) {
     const {ctx, inputs}=load([...stale,...entries.slice(1)].reverse());
     inputs.get("principal").value=amount;
     inputs.get("gun-sayisi").value="32";
     await vm.runInContext("handleCalculate()",ctx);
-    assert.equal(ctx.rows[0].data.banka,name);
-    assert.ok(ctx.rows.some(x=>x.data.banka==="Enpara Birikim Hesabı"));
-    assert.ok(!ctx.rows.some(x=>["Fibabanka Fonlu Kiraz","QNB","Koşullu örnek"].includes(x.data.banka)));
-    assert.equal(ctx.rows.filter(x=>x.data.banka===name).length,1);
+    assert.ok(ctx.rows.some(x=>x.data.banka==="QNB Kazandıran Günlük Hesap"));
+    assert.ok(!ctx.rows.some(x=>["Fibabanka Fonlu Kiraz","Hadi Katılım Bankası","Koşullu örnek","Standart örnek"].includes(x.data.banka)));
+    assert.equal(ctx.rows.filter(x=>x.data.banka==="DenizBank Kaptan Hesap").length,1);
   }
 });
 
-test("New bank thresholds use cents and Ziraat never earns on more than its official limit", () => {
+test("The projection stops at the welcome period and an interest-free balance is removed", () => {
   const {ctx}=load(entries);
   const output=vm.runInContext(`(() => {
     const banks=groupByBank(data);
-    const enpara=banks.get("Enpara Birikim Hesabı");
-    const ziraat=banks.get("Ziraat Bankası Günlük Kazanan Hesap");
-    const region=findBandForBank(ziraat,120000000);
+    const vakif=banks.get("VakıfBank ARI Hesabı");
+    const yapi=banks.get("Yapı Kredi Sınırsız Hesap");
+    const first=findBandForBank(yapi,100000);
+    const day30=calculateResult(first,100000,30,yapi);
+    const day32=calculateResult(first,100000,32,yapi);
     return [
-      findBandForBank(enpara,149999.99).yillikBrutOran,
-      findBandForBank(enpara,150000).yillikBrutOran,
-      calculateResult(region,120000000,2,ziraat).degerlenecekTutar,
-      calculateResult(region,120000000,2,ziraat).donemNetGetiri,
+      findBandForBank(vakif,49999.99)===undefined,
+      findBandForBank(vakif,50000).vadesizOran,
+      findBandForBank(vakif,50000.01).vadesizOran,
+      day32.gunSayisi,
+      day30.donemNetGetiri===day32.donemNetGetiri,
+      day32.not.includes("sonrasındaki getiri dahil değil"),
     ];
   })()`,ctx);
-  assert.deepEqual(Array.from(output).slice(0,3),[.29,.32,100000000]);
-  assert.ok(Math.abs(output[3]-(100000000*.38/365*.825*2))<0.01);
+  assert.deepEqual(Array.from(output),[true,20,10,30,true,true]);
 });
 
 test("Verified products each have only unique, adjacent amount bounds", () => {
   const {ctx}=load(entries);
   const verified=vm.runInContext(`[...groupByBank(data)].every(([name,rows]) =>
-    name==="Hadi Katılım Bankası" || name==="Akbank Serbest Plus Hesap" || rows.every((row,i) =>
+    rows.every((row,i) =>
       row.altLimit<=row.ustLimit && (!i || Math.round((row.altLimit-rows[i-1].ustLimit)*100)===1)))`,ctx);
   assert.equal(verified,true);
 });

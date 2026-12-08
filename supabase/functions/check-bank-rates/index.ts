@@ -18,7 +18,7 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { DOMParser, type Element } from "jsr:@b-fuze/deno-dom@0.1.48";
-import { parseStandardProduct, STANDARD_PRODUCTS } from "./standard-rates.ts";
+import { parseStandardProduct, STANDARD_PRODUCTS, parseWelcomeProduct, WELCOME_PRODUCTS, welcomeProductName } from "./standard-rates.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -1648,6 +1648,10 @@ export function parseQNBKazandiranGunluk(html: string, stored: BankRateRow[]): P
 }
 
 export const PARSERS: Record<string, (html: string, stored: BankRateRow[]) => ParseResult | Promise<ParseResult>> = {
+  ...Object.fromEntries(WELCOME_PRODUCTS.map(({name})=>{
+    const id=welcomeProductName(name);
+    return [id,(html:string)=>parseWelcomeProduct(id,html)];
+  })),
   ...Object.fromEntries(STANDARD_PRODUCTS.map(({ name }) => [
     name,
     (html: string) => parseStandardProduct(name, html),

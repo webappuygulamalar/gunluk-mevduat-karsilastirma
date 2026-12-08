@@ -1,10 +1,4 @@
-const PINNED_BANK = "Hadi Katılım Bankası";
-const LEGACY_PINNED_BANK = "TOM Bank";
-const EXCLUDED_PRODUCTS = new Set([
-  "Fibabanka Fonlu Kiraz", "Fibabanka Kiraz Hoş Geldin", "ING Hoş geldin",
-  "ING ilk defa müşteri kampanyası", "Odeabank Yeni Müşteriye Özel Oksijen",
-  "Odeabank Oksijen Hoş Geldin", "QNB", "Alternatifbank", "Yapı Kredi",
-]);
+const WELCOME_SUFFIX = " — Tanışma";
 const STOPAJ_ORANI = 0.175;
 const NET_KATSAYI = 1 - STOPAJ_ORANI; // 0.825
 const YIL_GUN = 365;
@@ -116,7 +110,7 @@ async function fetchActiveRatesFromSupabase() {
   const { data, error } = await supabaseClient
     .from("bank_rates")
     .select(
-      "alt_limit, ust_limit, vadesizde_kalacak, yillik_brut_oran, note, gerekli_fon_bakiyesi, vadesiz_hesaplama_tipi, vadesiz_oran, banks!inner(name, is_enabled)"
+      "alt_limit, ust_limit, vadesizde_kalacak, yillik_brut_oran, note, gerekli_fon_bakiyesi, vadesiz_hesaplama_tipi, vadesiz_oran, banks!inner(name, is_enabled, welcome_days)"
     )
     .eq("is_active", true)
     .eq("banks.is_enabled", true);
@@ -131,6 +125,7 @@ async function fetchActiveRatesFromSupabase() {
   const transformed = data.map((row) => {
     const entry = {
       banka: row.banks ? row.banks.name : "",
+      tanismaGun: row.banks?.welcome_days ?? null,
       altLimit: Number(row.alt_limit),
       ustLimit: Number(row.ust_limit),
       vadesizdeKalacak: Number(row.vadesizde_kalacak),
@@ -226,8 +221,7 @@ function getVadesizdeKalan(entry, balance) {
 }
 
 function earningBalance(entry, balance) {
-  const net = Math.max(0, balance - getVadesizdeKalan(entry, balance));
-  return entry.banka === "Ziraat Bankası Günlük Kazanan Hesap" ? Math.min(net, 100_000_000) : net;
+  return Math.max(0, balance - getVadesizdeKalan(entry, balance));
 }
 
 function simulateCompoundNetReturn(entry, principal, days, bands = [entry]) {
@@ -243,28 +237,30 @@ function simulateCompoundNetReturn(entry, principal, days, bands = [entry]) {
 }
 
 function calculateResult(entry, principal, gunSayisi, bands = [entry]) {
+  const welcomeDays = Math.min(gunSayisi,entry.tanismaGun);
   const vadesizdeKalan = getVadesizdeKalan(entry, principal);
   const degerlenecekTutar = earningBalance(entry, principal);
   const gunlukBrutGetiri = (degerlenecekTutar * entry.yillikBrutOran) / YIL_GUN;
   const gunlukNetGetiri = gunlukBrutGetiri * NET_KATSAYI;
-  const donemNetGetiri = simulateCompoundNetReturn(entry, principal, gunSayisi, bands);
+  const donemNetGetiri = simulateCompoundNetReturn(entry, principal, welcomeDays, bands);
   const vadeliMevduatEsdegeri =
-    principal > 0 && gunSayisi > 0 && donemNetGetiri !== null
-      ? ((donemNetGetiri / principal) * (YIL_GUN / gunSayisi)) / NET_KATSAYI
+    principal > 0 && welcomeDays > 0 && donemNetGetiri !== null
+      ? ((donemNetGetiri / principal) * (YIL_GUN / welcomeDays)) / NET_KATSAYI
       : null;
 
   return {
     banka: entry.banka,
     not: [
       entry.not,
-      entry.banka === PINNED_BANK ? "Kâr payı tahminidir; getiri taahhüdü değildir." : "",
+      gunSayisi > welcomeDays ? "Tanışma dönemi sonrasındaki getiri dahil değil." : "",
     ].filter(Boolean).join(" "),
     yillikBrutOran: entry.yillikBrutOran,
     vadesizdeKalan,
     degerlenecekTutar,
     gunlukNetGetiri,
     donemNetGetiri,
-    gunSayisi,
+    gunSayisi: welcomeDays,
+    tanismaGun:entry.tanismaGun,
     vadeliMevduatEsdegeri,
     gerekliFonBakiyesi: entry.gerekliFonBakiyesi ?? null,
   };
@@ -273,9 +269,11 @@ function calculateResult(entry, principal, gunSayisi, bands = [entry]) {
 function groupByBank(entries) {
   const groups = new Map();
   for (const entry of entries) {
-    if (EXCLUDED_PRODUCTS.has(entry.banka) || Number(entry.gerekliFonBakiyesi ?? 0) > 0) continue;
-    // Eski çevrimdışı yedeklerdeki banka adı da aynı kartta gösterilir.
-    const banka = entry.banka === LEGACY_PINNED_BANK ? PINNED_BANK : entry.banka;
+    // Yayından kalmış eski önbellek dâhil, yalnızca tanışma olarak
+    // işaretlenmiş ve süre bilgisi olan ürünleri karşılaştır.
+    if (!entry.banka.endsWith(WELCOME_SUFFIX) || !Number.isInteger(entry.tanismaGun) ||
+        entry.tanismaGun < 1 || Number(entry.gerekliFonBakiyesi ?? 0) !== 0) continue;
+    const banka = entry.banka.slice(0,-WELCOME_SUFFIX.length);
     if (!groups.has(banka)) {
       groups.set(banka, []);
     }
@@ -291,7 +289,7 @@ function renderEligibleCard(result, rank) {
   node.querySelector(".bank-name").textContent = result.banka;
   node.querySelector(".rate-value").textContent = formatPercent(
     result.yillikBrutOran
-  );
+  )+" · "+result.tanismaGun+" gün";
   const equivalent = node.querySelector(".rate-effective");
   equivalent.hidden = result.vadeliMevduatEsdegeri === null;
   if (!equivalent.hidden) equivalent.textContent =
@@ -307,7 +305,7 @@ function renderEligibleCard(result, rank) {
   node.querySelector(".stat-degerlenecek").textContent = formatTLWhole(
     result.degerlenecekTutar
   );
-  node.querySelector(".stat-label-donem").textContent = `${result.gunSayisi} Günde Yaklaşık Getiri`;
+  node.querySelector(".stat-label-donem").textContent = `İlk ${result.gunSayisi} Günde Yaklaşık Getiri`;
   node.querySelector(".stat-otuzgun").textContent = result.donemNetGetiri === null
     ? "Limit aşılıyor" : formatTL(result.donemNetGetiri);
 
@@ -412,7 +410,7 @@ async function handleCalculate() {
 
     const evaluateBank = (banka, entries) => {
       const band = findBandForBank(entries, principal);
-      if (band) {
+      if (band && earningBalance(band,principal)>0) {
         return {
           type: "eligible",
           data: calculateResult(band, principal, gunSayisi, entries),
@@ -420,15 +418,9 @@ async function handleCalculate() {
       }
       return {
         type: "ineligible",
-        data: { banka, message: buildIneligibleMessage(entries, principal) },
+        data: { banka, message: band ? "Bu tutarda faiz işlemez." : buildIneligibleMessage(entries, principal) },
       };
     };
-
-    const pinnedEntries = groups.get(PINNED_BANK);
-    groups.delete(PINNED_BANK);
-    const pinned = pinnedEntries
-      ? [evaluateBank(PINNED_BANK, pinnedEntries)]
-      : [];
 
     const others = [];
     for (const [banka, entries] of groups) {
@@ -443,7 +435,8 @@ async function handleCalculate() {
       .filter((item) => item.type === "ineligible")
       .sort((a, b) => a.data.banka.localeCompare(b.data.banka, "tr"));
 
-    renderResults([...pinned, ...eligibleOthers, ...ineligibleOthers]);
+    if (!groups.size) throw new Error("Doğrulanmış tanışma oranı yüklenemedi.");
+    renderResults([...eligibleOthers, ...ineligibleOthers]);
   } catch (err) {
     console.error(err);
     showInputError("Banka verileri yüklenirken bir hata oluştu.");
