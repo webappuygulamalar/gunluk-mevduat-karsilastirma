@@ -1343,5 +1343,540 @@
     "vadesizdeKalacak": 2200000,
     "yillikBrutOran": 0.425,
     "not": "İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç."
+  },
+  {
+    "banka": "Hadi Katılım Bankası",
+    "altLimit": 10000,
+    "ustLimit": 50000,
+    "vadesizdeKalacak": 7500,
+    "yillikBrutOran": 0.44,
+    "not": "",
+    "genelOran": true
+  },
+  {
+    "banka": "Hadi Katılım Bankası",
+    "altLimit": 50000.01,
+    "ustLimit": 100000,
+    "vadesizdeKalacak": 15000,
+    "yillikBrutOran": 0.44,
+    "not": "",
+    "genelOran": true
+  },
+  {
+    "banka": "Hadi Katılım Bankası",
+    "altLimit": 100000.01,
+    "ustLimit": 250000,
+    "vadesizdeKalacak": 30000,
+    "yillikBrutOran": 0.44,
+    "not": "",
+    "genelOran": true
+  },
+  {
+    "banka": "Hadi Katılım Bankası",
+    "altLimit": 250000.01,
+    "ustLimit": 500000,
+    "vadesizdeKalacak": 60000,
+    "yillikBrutOran": 0.44,
+    "not": "",
+    "genelOran": true
+  },
+  {
+    "banka": "Hadi Katılım Bankası",
+    "altLimit": 500000.01,
+    "ustLimit": 1250000,
+    "vadesizdeKalacak": 150000,
+    "yillikBrutOran": 0.44,
+    "not": "",
+    "genelOran": true
+  },
+  {
+    "banka": "Hadi Katılım Bankası",
+    "altLimit": 1250000.01,
+    "ustLimit": 2500000,
+    "vadesizdeKalacak": 300000,
+    "yillikBrutOran": 0.44,
+    "not": "",
+    "genelOran": true
+  },
+  {
+    "banka": "Hadi Katılım Bankası",
+    "altLimit": 2500000.01,
+    "ustLimit": 5000000,
+    "vadesizdeKalacak": 500000,
+    "yillikBrutOran": 0.42,
+    "not": "",
+    "genelOran": true
+  },
+  {
+    "banka": "Hadi Katılım Bankası",
+    "altLimit": 5000000.01,
+    "ustLimit": 10000000,
+    "vadesizdeKalacak": 1000000,
+    "yillikBrutOran": 0.42,
+    "not": "",
+    "genelOran": true
+  },
+  {
+    "banka": "Hadi Katılım Bankası",
+    "altLimit": 10000000.01,
+    "ustLimit": 20000000,
+    "vadesizdeKalacak": 2000000,
+    "yillikBrutOran": 0.42,
+    "not": "",
+    "genelOran": true
+  },
+  {
+    "banka": "Akbank Serbest Plus Hesap",
+    "altLimit": 10000,
+    "ustLimit": 25000000,
+    "vadesizdeKalacak": 0,
+    "yillikBrutOran": 0.375,
+    "not": "",
+    "vadesizHesaplamaTipi": "yuzde",
+    "vadesizOran": 10,
+    "genelOran": true
+  },
+  {
+    "banka": "Akbank Serbest Plus Hesap",
+    "altLimit": 25000000.01,
+    "ustLimit": 999999999999999,
+    "vadesizdeKalacak": 0,
+    "yillikBrutOran": 0.04,
+    "not": "",
+    "vadesizHesaplamaTipi": "yuzde",
+    "vadesizOran": 10,
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 10500,
+    "ustLimit": 49999.99,
+    "vadesizdeKalacak": 10000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 50000,
+    "ustLimit": 99999.99,
+    "vadesizdeKalacak": 12500,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 100000,
+    "ustLimit": 249999.99,
+    "vadesizdeKalacak": 25000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 250000,
+    "ustLimit": 499999.99,
+    "vadesizdeKalacak": 50000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 500000,
+    "ustLimit": 749999.99,
+    "vadesizdeKalacak": 90000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 750000,
+    "ustLimit": 999999.99,
+    "vadesizdeKalacak": 140000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 1000000,
+    "ustLimit": 1249999.99,
+    "vadesizdeKalacak": 165000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 1250000,
+    "ustLimit": 1499999.99,
+    "vadesizdeKalacak": 175000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 1500000,
+    "ustLimit": 1749999.99,
+    "vadesizdeKalacak": 200000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 1750000,
+    "ustLimit": 1999999.99,
+    "vadesizdeKalacak": 250000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 2000000,
+    "ustLimit": 2499999.99,
+    "vadesizdeKalacak": 325000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 2500000,
+    "ustLimit": 2999999.99,
+    "vadesizdeKalacak": 350000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 3000000,
+    "ustLimit": 3999999.99,
+    "vadesizdeKalacak": 400000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 4000000,
+    "ustLimit": 4999999.99,
+    "vadesizdeKalacak": 500000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 5000000,
+    "ustLimit": 7499999.99,
+    "vadesizdeKalacak": 950000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 7500000,
+    "ustLimit": 9999999.99,
+    "vadesizdeKalacak": 1500000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 10000000,
+    "ustLimit": 12499999.99,
+    "vadesizdeKalacak": 2000000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 12500000,
+    "ustLimit": 14999999.99,
+    "vadesizdeKalacak": 2500000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 15000000,
+    "ustLimit": 17499999.99,
+    "vadesizdeKalacak": 3000000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Burgan Bank ON Hesap",
+    "altLimit": 17500000,
+    "ustLimit": 20000000,
+    "vadesizdeKalacak": 3500000,
+    "yillikBrutOran": 0.37,
+    "not": "ON Extra / Plus ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Enpara Birikim Hesabı",
+    "altLimit": 0,
+    "ustLimit": 149999.99,
+    "vadesizdeKalacak": 0,
+    "yillikBrutOran": 0.29,
+    "not": "Girilen tutarın Enpara'daki toplam mevduatınız olduğu varsayılır. Ayın Enparalısı ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Enpara Birikim Hesabı",
+    "altLimit": 150000,
+    "ustLimit": 749999.99,
+    "vadesizdeKalacak": 0,
+    "yillikBrutOran": 0.32,
+    "not": "Girilen tutarın Enpara'daki toplam mevduatınız olduğu varsayılır. Ayın Enparalısı ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Enpara Birikim Hesabı",
+    "altLimit": 750000,
+    "ustLimit": 1499999.99,
+    "vadesizdeKalacak": 0,
+    "yillikBrutOran": 0.335,
+    "not": "Girilen tutarın Enpara'daki toplam mevduatınız olduğu varsayılır. Ayın Enparalısı ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Enpara Birikim Hesabı",
+    "altLimit": 1500000,
+    "ustLimit": 9999999999,
+    "vadesizdeKalacak": 0,
+    "yillikBrutOran": 0.345,
+    "not": "Girilen tutarın Enpara'daki toplam mevduatınız olduğu varsayılır. Ayın Enparalısı ek faizi dahil değildir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Garanti BBVA Yanımda Hesap",
+    "altLimit": 10000,
+    "ustLimit": 100000,
+    "vadesizdeKalacak": 10000,
+    "yillikBrutOran": 0.1,
+    "not": "Yayımlanan standart gecelik TL oranı.",
+    "genelOran": true
+  },
+  {
+    "banka": "Garanti BBVA Yanımda Hesap",
+    "altLimit": 100000.01,
+    "ustLimit": 250000,
+    "vadesizdeKalacak": 20000,
+    "yillikBrutOran": 0.1,
+    "not": "Yayımlanan standart gecelik TL oranı.",
+    "genelOran": true
+  },
+  {
+    "banka": "Garanti BBVA Yanımda Hesap",
+    "altLimit": 250000.01,
+    "ustLimit": 500000,
+    "vadesizdeKalacak": 35000,
+    "yillikBrutOran": 0.1,
+    "not": "Yayımlanan standart gecelik TL oranı.",
+    "genelOran": true
+  },
+  {
+    "banka": "Garanti BBVA Yanımda Hesap",
+    "altLimit": 500000.01,
+    "ustLimit": 1000000,
+    "vadesizdeKalacak": 75000,
+    "yillikBrutOran": 0.1,
+    "not": "Yayımlanan standart gecelik TL oranı.",
+    "genelOran": true
+  },
+  {
+    "banka": "Garanti BBVA Yanımda Hesap",
+    "altLimit": 1000000.01,
+    "ustLimit": 2000000,
+    "vadesizdeKalacak": 150000,
+    "yillikBrutOran": 0.1,
+    "not": "Yayımlanan standart gecelik TL oranı.",
+    "genelOran": true
+  },
+  {
+    "banka": "Garanti BBVA Yanımda Hesap",
+    "altLimit": 2000000.01,
+    "ustLimit": 3000000,
+    "vadesizdeKalacak": 250000,
+    "yillikBrutOran": 0.1,
+    "not": "Yayımlanan standart gecelik TL oranı.",
+    "genelOran": true
+  },
+  {
+    "banka": "Garanti BBVA Yanımda Hesap",
+    "altLimit": 3000000.01,
+    "ustLimit": 5000000,
+    "vadesizdeKalacak": 350000,
+    "yillikBrutOran": 0.1,
+    "not": "Yayımlanan standart gecelik TL oranı.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 50000,
+    "ustLimit": 99999.99,
+    "vadesizdeKalacak": 15000,
+    "yillikBrutOran": 0.26,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 100000,
+    "ustLimit": 119999.99,
+    "vadesizdeKalacak": 20000,
+    "yillikBrutOran": 0.26,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 120000,
+    "ustLimit": 249999.99,
+    "vadesizdeKalacak": 20000,
+    "yillikBrutOran": 0.3,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 250000,
+    "ustLimit": 299999.99,
+    "vadesizdeKalacak": 50000,
+    "yillikBrutOran": 0.3,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 300000,
+    "ustLimit": 499999.99,
+    "vadesizdeKalacak": 50000,
+    "yillikBrutOran": 0.33,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 500000,
+    "ustLimit": 574999.99,
+    "vadesizdeKalacak": 75000,
+    "yillikBrutOran": 0.33,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 575000,
+    "ustLimit": 999999.99,
+    "vadesizdeKalacak": 75000,
+    "yillikBrutOran": 0.34,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 1000000,
+    "ustLimit": 1199999.99,
+    "vadesizdeKalacak": 200000,
+    "yillikBrutOran": 0.34,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 1200000,
+    "ustLimit": 2999999.99,
+    "vadesizdeKalacak": 200000,
+    "yillikBrutOran": 0.365,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 3000000,
+    "ustLimit": 3499999.99,
+    "vadesizdeKalacak": 500000,
+    "yillikBrutOran": 0.365,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 3500000,
+    "ustLimit": 9999999.99,
+    "vadesizdeKalacak": 500000,
+    "yillikBrutOran": 0.37,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 10000000,
+    "ustLimit": 11249999.99,
+    "vadesizdeKalacak": 1250000,
+    "yillikBrutOran": 0.37,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 11250000,
+    "ustLimit": 19999999.99,
+    "vadesizdeKalacak": 1250000,
+    "yillikBrutOran": 0.375,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 20000000,
+    "ustLimit": 49999999.99,
+    "vadesizdeKalacak": 3000000,
+    "yillikBrutOran": 0.375,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 50000000,
+    "ustLimit": 54999999.99,
+    "vadesizdeKalacak": 5000000,
+    "yillikBrutOran": 0.375,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 55000000,
+    "ustLimit": 99999999.99,
+    "vadesizdeKalacak": 5000000,
+    "yillikBrutOran": 0.38,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
+  },
+  {
+    "banka": "Ziraat Bankası Günlük Kazanan Hesap",
+    "altLimit": 100000000,
+    "ustLimit": 9999999999,
+    "vadesizdeKalacak": 10000000,
+    "yillikBrutOran": 0.38,
+    "not": "Oran, faiz dışı tutar düşüldükten sonra belirlenir. En fazla 100 milyon TL faizlenir.",
+    "genelOran": true
   }
 ]

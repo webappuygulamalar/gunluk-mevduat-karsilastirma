@@ -20,13 +20,15 @@ function load(data) {
   return { ctx, inputs };
 }
 
-test("Welcome is the only comparison: old rates and fund-backed rows cannot appear", async () => {
+test("Hadi stays first; tagged general products return without exposing old or fund-backed rates", async () => {
   const stale = [
     { ...entries[0], banka:"DenizBank Kaptan Hesap" },
     { ...entries[0], banka:"Hadi Katılım Bankası" },
     { ...entries[0], banka:"Fibabanka Fonlu Kiraz" },
     { ...entries[0], banka:"Koşullu örnek — Tanışma", gerekliFonBakiyesi:1 },
     { ...entries[0], banka:"Standart örnek — Tanışma", tanismaGun:null },
+    { ...entries[0], banka:"DenizBank Kaptan Hesap", tanismaGun:null, genelOran:true },
+    { ...entries[0], banka:"Koşullu genel örnek", tanismaGun:null, genelOran:true, gerekliFonBakiyesi:1 },
   ];
   for (const amount of ["5000", "100000"]) {
     const {ctx, inputs}=load([...stale,...entries.slice(1)].reverse());
@@ -34,7 +36,9 @@ test("Welcome is the only comparison: old rates and fund-backed rows cannot appe
     inputs.get("gun-sayisi").value="32";
     await vm.runInContext("handleCalculate()",ctx);
     assert.ok(ctx.rows.some(x=>x.data.banka==="QNB Kazandıran Günlük Hesap"));
-    assert.ok(!ctx.rows.some(x=>["Fibabanka Fonlu Kiraz","Hadi Katılım Bankası","Koşullu örnek","Standart örnek"].includes(x.data.banka)));
+    assert.ok(!ctx.rows.some(x=>["Fibabanka Fonlu Kiraz","Koşullu örnek","Standart örnek","Koşullu genel örnek"].includes(x.data.banka)));
+    assert.equal(ctx.rows[0].data.banka,"Hadi Katılım Bankası");
+    assert.ok(ctx.rows.some(x=>x.data.banka==="Enpara Birikim Hesabı"));
     assert.equal(ctx.rows.filter(x=>x.data.banka==="DenizBank Kaptan Hesap").length,1);
   }
 });
@@ -58,6 +62,18 @@ test("The projection stops at the welcome period and an interest-free balance is
     ];
   })()`,ctx);
   assert.deepEqual(Array.from(output),[true,20,10,30,true,true]);
+});
+
+test("A general-rate product uses the requested days and Ziraat keeps the interest cap", () => {
+  const {ctx}=load(entries);
+  const actual=vm.runInContext(`(() => {
+    const groups=groupByBank(data);
+    const enpara=groups.get("Enpara Birikim Hesabı");
+    const ziraat=groups.get("Ziraat Bankası Günlük Kazanan Hesap");
+    return [calculateResult(findBandForBank(enpara,100000),100000,45,enpara).gunSayisi,
+      calculateResult(findBandForBank(ziraat,120000000),120000000,45,ziraat).degerlenecekTutar];
+  })()`,ctx);
+  assert.deepEqual(Array.from(actual),[45,100000000]);
 });
 
 test("Verified products each have only unique, adjacent amount bounds", () => {
