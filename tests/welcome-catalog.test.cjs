@@ -10,8 +10,16 @@ const script = fs.readFileSync(path.join(root,"app.js"),"utf8");
 
 function load(data) {
   const inputs = new Map();
+  const template = { content: { cloneNode() {
+    const values = new Map();
+    return { querySelector(selector) {
+      if (!values.has(selector)) values.set(selector, {});
+      return values.get(selector);
+    }};
+  }}};
   const ctx = vm.createContext({
     document: { getElementById(id) {
+      if (id.endsWith("-template")) return template;
       if (!inputs.has(id)) inputs.set(id, { addEventListener() {} });
       return inputs.get(id);
     }}, navigator: {}, console, data,
@@ -19,6 +27,22 @@ function load(data) {
   vm.runInContext(script + "\nloadBankData=async()=>data; renderResults=items=>{ rows=items; };", ctx);
   return { ctx, inputs };
 }
+
+test("Only the welcome product name has a suffix; rate cells contain just percentages", () => {
+  const {ctx}=load(entries);
+  const actual=vm.runInContext(`(() => {
+    const common={yillikBrutOran:.42,vadeliMevduatEsdegeri:null,gunlukNetGetiri:1,
+      vadesizdeKalan:1,degerlenecekTutar:99,donemNetGetiri:20,gunSayisi:32};
+    const welcome=renderEligibleCard({...common,banka:"DenizBank Kaptan Hesap",tanismaGun:90},2);
+    const general=renderEligibleCard({...common,banka:"Hadi Katılım Bankası",tanismaGun:null},1);
+    const unavailable=renderIneligibleCard({banka:"DenizBank Kaptan Hesap",tanismaGun:90,message:"Limit"},3);
+    return [welcome.querySelector(".bank-name").textContent,welcome.querySelector(".rate-value").textContent,
+      general.querySelector(".bank-name").textContent,general.querySelector(".rate-value").textContent,
+      unavailable.querySelector(".bank-name").textContent];
+  })()`,ctx);
+  assert.deepEqual(Array.from(actual),["DenizBank Kaptan Hesap - Tanışma","%42,00","Hadi Katılım Bankası","%42,00",
+    "DenizBank Kaptan Hesap - Tanışma"]);
+});
 
 test("Hadi stays first; tagged general products return without exposing old or fund-backed rates", async () => {
   const stale = [

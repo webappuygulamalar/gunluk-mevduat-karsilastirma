@@ -293,14 +293,16 @@ function groupByBank(entries) {
   return groups;
 }
 
+function formatBankCardName({ banka, tanismaGun }) {
+  return tanismaGun ? `${banka} - Tanışma` : banka;
+}
+
 function renderEligibleCard(result, rank) {
   const node = cardTemplate.content.cloneNode(true);
 
   node.querySelector(".rank-badge").textContent = String(rank);
-  node.querySelector(".bank-name").textContent = result.banka;
-  const rateLabel = result.tanismaGun ? `Tanışma · ${result.tanismaGun} gün` :
-    result.banka === PINNED_BANK ? "Tahmini kâr payı" : "Genel oran";
-  node.querySelector(".rate-value").textContent = formatPercent(result.yillikBrutOran) + " · " + rateLabel;
+  node.querySelector(".bank-name").textContent = formatBankCardName(result);
+  node.querySelector(".rate-value").textContent = formatPercent(result.yillikBrutOran);
   const equivalent = node.querySelector(".rate-effective");
   equivalent.hidden = result.vadeliMevduatEsdegeri === null;
   if (!equivalent.hidden) equivalent.textContent =
@@ -341,7 +343,7 @@ function renderIneligibleCard(item, rank) {
   const node = ineligibleCardTemplate.content.cloneNode(true);
 
   node.querySelector(".rank-badge").textContent = String(rank);
-  node.querySelector(".bank-name").textContent = item.banka;
+  node.querySelector(".bank-name").textContent = formatBankCardName(item);
   node.querySelector(".ineligible-message").textContent = item.message;
 
   return node;
@@ -429,7 +431,7 @@ async function handleCalculate() {
       }
       return {
         type: "ineligible",
-        data: { banka, message: band ? "Bu tutarda faiz işlemez." : buildIneligibleMessage(entries, principal) },
+        data: { banka, tanismaGun: entries[0].tanismaGun, message: band ? "Bu tutarda faiz işlemez." : buildIneligibleMessage(entries, principal) },
       };
     };
 
