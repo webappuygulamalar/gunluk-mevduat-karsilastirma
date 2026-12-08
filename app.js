@@ -1,4 +1,5 @@
-const PINNED_BANK = "TOM Bank";
+const PINNED_BANK = "Hadi Katılım Bankası";
+const LEGACY_PINNED_BANK = "TOM Bank";
 const STOPAJ_ORANI = 0.175;
 const NET_KATSAYI = 1 - STOPAJ_ORANI; // 0.825
 const YIL_GUN = 365;
@@ -259,10 +260,12 @@ function calculateResult(entry, principal, gunSayisi) {
 function groupByBank(entries) {
   const groups = new Map();
   for (const entry of entries) {
-    if (!groups.has(entry.banka)) {
-      groups.set(entry.banka, []);
+    // Eski çevrimdışı yedeklerdeki banka adı da aynı kartta gösterilir.
+    const banka = entry.banka === LEGACY_PINNED_BANK ? PINNED_BANK : entry.banka;
+    if (!groups.has(banka)) {
+      groups.set(banka, []);
     }
-    groups.get(entry.banka).push(entry);
+    groups.get(banka).push(banka === entry.banka ? entry : { ...entry, banka });
   }
   return groups;
 }
