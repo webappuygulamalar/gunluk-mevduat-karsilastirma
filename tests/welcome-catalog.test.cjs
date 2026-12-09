@@ -45,6 +45,32 @@ test("Only the welcome product name has a suffix; rate cells contain just percen
     "DenizBank Kaptan Hesap - Tanışma",undefined,undefined]);
 });
 
+test("The rate chart reuses the current eligible results and every catalog product has a local logo", async () => {
+  const { ctx, inputs } = load(entries);
+  inputs.get("principal").value = "100000";
+  inputs.get("gun-sayisi").value = "32";
+  await vm.runInContext("handleCalculate()", ctx);
+  const chart = vm.runInContext("buildRateChart(rows)", ctx);
+  assert.equal(chart.rows[0].name, "Hadi Katılım Bankası");
+  assert.equal(chart.rows[0].pinned, true);
+  assert.deepEqual(Array.from(chart.rows, row => row.rate),
+    Array.from(ctx.rows.filter(row => row.type === "eligible"), row => row.data.yillikBrutOran));
+  assert.ok(chart.max >= Math.max(...chart.rows.map(row => row.rate * 100)));
+  const logos = vm.runInContext("Array.from(groupByBank(data).keys(), name => CHART_BRANDS.get(name)?.[1])", ctx);
+  assert.equal(new Set(logos).size, logos.length);
+  for (const logo of logos) {
+    assert.ok(logo && fs.statSync(path.join(root, "icons", "banks", logo)).size > 0, `Catalog logo missing: ${logo}`);
+  }
+  assert.equal(vm.runInContext('buildRateChart([{ type:"ineligible", data:{} }]).rows.length', ctx), 0);
+  const alternative = load(entries);
+  alternative.inputs.get("principal").value = "5000";
+  alternative.inputs.get("gun-sayisi").value = "2";
+  await vm.runInContext("handleCalculate()", alternative.ctx);
+  const smallerChart = vm.runInContext("buildRateChart(rows)", alternative.ctx);
+  assert.ok(smallerChart.rows.length < chart.rows.length);
+  assert.ok(!smallerChart.rows.some(row => row.label === "DenizBank"));
+});
+
 test("Hadi stays first; tagged general products return without exposing old or fund-backed rates", async () => {
   const stale = [
     { ...entries[0], banka:"DenizBank Kaptan Hesap" },

@@ -16,7 +16,7 @@
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=31" />
 </head>
 <body>
   <div class="app">
@@ -60,6 +60,23 @@
       </section>
 
       <section id="results-section" class="results-section" hidden aria-live="polite">
+        <figure id="rate-chart" class="rate-chart" hidden aria-labelledby="rate-chart-title">
+          <figcaption class="rate-chart-header">
+            <h2 id="rate-chart-title" class="rate-chart-title">Yıllık Brüt Oranlar</h2>
+            <p id="rate-chart-summary" class="rate-chart-summary"></p>
+          </figcaption>
+          <div class="rate-chart-body">
+            <div id="rate-chart-axis" class="rate-chart-axis" aria-hidden="true"></div>
+            <div id="rate-chart-scroll" class="rate-chart-scroll" tabindex="0" role="region" aria-label="Banka oranları, yatay kaydırılabilir">
+              <ul id="rate-chart-list" class="rate-chart-list" role="list"></ul>
+            </div>
+          </div>
+          <div id="rate-chart-hint" class="rate-chart-hint" hidden>
+            <span>Tüm bankaları görmek için yana kaydırın</span>
+            <button id="rate-chart-prev" type="button" aria-label="Önceki bankaları göster" aria-controls="rate-chart-scroll">‹</button>
+            <button id="rate-chart-next" type="button" aria-label="Sonraki bankaları göster" aria-controls="rate-chart-scroll">›</button>
+          </div>
+        </figure>
         <h2 class="results-title">Günlük Yaklaşık Getiri</h2>
         <div id="results-list" class="results-list"></div>
       </section>
@@ -122,6 +139,6 @@
   </template>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"></script>
-  <script src="app.js?v=30"></script>
+  <script src="app.js?v=31"></script>
 </body>
 </html>

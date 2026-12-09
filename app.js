@@ -5,6 +5,26 @@ const STOPAJ_ORANI = 0.175;
 const NET_KATSAYI = 1 - STOPAJ_ORANI; // 0.825
 const YIL_GUN = 365;
 const MAX_GUN_SAYISI = 3650;
+const CHART_BRANDS = new Map([
+  [PINNED_BANK, ["Hadi Katılım", "hadi.svg"]],
+  ["Akbank Serbest Plus Hesap", ["Akbank", "akbank.svg"]],
+  ["Alternatifbank VOV Hesap", ["Alternatifbank", "alternatifbank.svg"]],
+  ["Anadolubank Renkli Hesap", ["Anadolubank", "anadolubank.svg"]],
+  ["Burgan Bank Güldüren Hesap", ["Burgan Bank", "burgan.svg"]],
+  ["Burgan Bank ON Hesap", ["ON (Burgan)", "on.svg"]],
+  ["DenizBank Kaptan Hesap", ["DenizBank", "denizbank.svg"]],
+  ["Enpara Birikim Hesabı", ["Enpara", "enpara.svg"]],
+  ["Fibabanka Kiraz Hesap", ["Fibabanka", "fibabanka.png"]],
+  ["Garanti BBVA Yanımda Hesap", ["Garanti BBVA", "garanti.svg"]],
+  ["HSBC Modern Hesap", ["HSBC", "hsbc.svg"]],
+  ["ING Turuncu Hesap", ["ING", "ing.svg"]],
+  ["Odeabank Oksijen Hesap", ["Odeabank", "odeabank.svg"]],
+  ["QNB Kazandıran Günlük Hesap", ["QNB", "qnb.svg"]],
+  ["Şekerbank Gece Gündüz Hesabı", ["Şekerbank", "sekerbank.svg"]],
+  ["VakıfBank ARI Hesabı", ["VakıfBank", "vakifbank.svg"]],
+  ["Yapı Kredi Sınırsız Hesap", ["Yapı Kredi", "yapikredi.svg"]],
+  [CAPPED_RATE_BANK, ["Ziraat Bankası", "ziraat.svg"]],
+]);
 
 // Supabase'deki onaylı oranları okumak için kullanılır. Burada YALNIZCA
 // proje URL'si ve anon/publishable key vardır — bunlar tarayıcıda çalışması
@@ -31,6 +51,14 @@ const resultsSection = document.getElementById("results-section");
 const resultsList = document.getElementById("results-list");
 const cardTemplate = document.getElementById("bank-card-template");
 const ineligibleCardTemplate = document.getElementById("ineligible-card-template");
+const rateChart = document.getElementById("rate-chart");
+const rateChartAxis = document.getElementById("rate-chart-axis");
+const rateChartList = document.getElementById("rate-chart-list");
+const rateChartScroll = document.getElementById("rate-chart-scroll");
+const rateChartSummary = document.getElementById("rate-chart-summary");
+const rateChartHint = document.getElementById("rate-chart-hint");
+const rateChartPrev = document.getElementById("rate-chart-prev");
+const rateChartNext = document.getElementById("rate-chart-next");
 
 const tlFormatter = new Intl.NumberFormat("tr-TR", {
   style: "currency",
@@ -333,7 +361,78 @@ function renderIneligibleCard(item, rank) {
   return node;
 }
 
-function renderResults(items) {
+function buildRateChart(items) {
+  const rows = items
+    .filter(({ type, data }) => type === "eligible" && Number.isFinite(data.yillikBrutOran) && data.yillikBrutOran >= 0)
+    .map(({ data }) => {
+      const [label, logo] = CHART_BRANDS.get(data.banka) ?? [data.banka, null];
+      return { label, logo, name: formatBankCardName(data), rate: data.yillikBrutOran, pinned: data.banka === PINNED_BANK };
+    });
+  const largestRate = Math.max(0, ...rows.map(({ rate }) => rate * 100));
+  const step = largestRate <= 20 ? 5 : largestRate <= 60 ? 10 : 20;
+  return { rows, step, max: Math.max(step, Math.ceil(largestRate / step) * step) };
+}
+
+function updateRateChartHint() {
+  const maxScroll = rateChartScroll.scrollWidth - rateChartScroll.clientWidth;
+  rateChartHint.hidden = maxScroll <= 1;
+  rateChartScroll.tabIndex = maxScroll > 1 ? 0 : -1;
+  rateChartPrev.disabled = rateChartScroll.scrollLeft <= 1;
+  rateChartNext.disabled = rateChartScroll.scrollLeft + 1 >= maxScroll;
+}
+
+function renderRateChart(items, principal, days) {
+  if (!rateChart) return;
+  const { rows, step, max } = buildRateChart(items);
+  rateChart.hidden = rows.length === 0;
+  rateChartList.replaceChildren();
+  rateChartAxis.replaceChildren();
+  if (rateChart.hidden) return;
+
+  rateChartSummary.textContent = `${formatTLWhole(principal)} · ${days.toLocaleString("tr-TR")} gün · ${rows.length} ürün`;
+  rateChartList.style.setProperty("--grid-step", `${100 * step / max}%`);
+  for (let tick = 0; tick <= max; tick += step) {
+    const label = document.createElement("span");
+    label.textContent = `%${tick}`;
+    label.style.bottom = `${100 * tick / max}%`;
+    rateChartAxis.append(label);
+  }
+  for (const row of rows) {
+    const column = document.createElement("li");
+    column.className = row.pinned ? "rate-chart-column rate-chart-column-pinned" : "rate-chart-column";
+    column.title = row.name;
+    const plot = document.createElement("div");
+    plot.className = "rate-chart-plot";
+    plot.style.setProperty("--bar-height", `${100 * (row.rate * 100) / max}%`);
+    const bar = document.createElement("div");
+    bar.className = "rate-chart-bar";
+    bar.setAttribute("aria-hidden", "true");
+    const value = document.createElement("span");
+    value.className = "rate-chart-value";
+    value.textContent = formatPercent(row.rate);
+    plot.append(bar, value);
+    const brand = document.createElement("div");
+    brand.className = "rate-chart-brand";
+    if (row.logo) {
+      const image = document.createElement("img");
+      image.className = "rate-chart-logo";
+      image.alt = "";
+      image.decoding = "async";
+      image.addEventListener("error", () => image.remove(), { once: true });
+      image.src = `./icons/banks/${row.logo}`;
+      brand.append(image);
+    }
+    const name = document.createElement("span");
+    name.textContent = row.label;
+    brand.append(name);
+    column.append(plot, brand);
+    rateChartList.append(column);
+  }
+  rateChartScroll.scrollLeft = 0;
+  updateRateChartHint();
+}
+
+function renderResults(items, principal, days) {
   resultsList.innerHTML = "";
 
   items.forEach((item, index) => {
@@ -346,6 +445,7 @@ function renderResults(items) {
   });
 
   resultsSection.hidden = items.length === 0;
+  renderRateChart(items, principal, days);
 }
 
 function showInputError(message) {
@@ -436,7 +536,7 @@ async function handleCalculate() {
       .sort((a, b) => a.data.banka.localeCompare(b.data.banka, "tr"));
 
     if (!groups.size && !pinned.length) throw new Error("Doğrulanmış oran yüklenemedi.");
-    renderResults([...pinned, ...eligibleOthers, ...ineligibleOthers]);
+    renderResults([...pinned, ...eligibleOthers, ...ineligibleOthers], principal, gunSayisi);
   } catch (err) {
     console.error(err);
     showInputError("Banka verileri yüklenirken bir hata oluştu.");
@@ -447,6 +547,13 @@ async function handleCalculate() {
 }
 
 calculateBtn.addEventListener("click", handleCalculate);
+if (rateChart) {
+  for (const [button, direction] of [[rateChartPrev, -1], [rateChartNext, 1]]) {
+    button.addEventListener("click", () => rateChartScroll.scrollBy(direction * rateChartScroll.clientWidth * .8, 0));
+  }
+  rateChartScroll.addEventListener("scroll", updateRateChartHint, { passive: true });
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(updateRateChartHint).observe(rateChartScroll);
+}
 principalInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     handleCalculate();
