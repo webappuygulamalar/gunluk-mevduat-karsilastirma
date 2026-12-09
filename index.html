@@ -16,7 +16,7 @@
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
-  <link rel="stylesheet" href="style.css?v=31" />
+  <link rel="stylesheet" href="style.css?v=32" />
 </head>
 <body>
   <div class="app">
@@ -75,6 +75,23 @@
             <span>Tüm bankaları görmek için yana kaydırın</span>
             <button id="rate-chart-prev" type="button" aria-label="Önceki bankaları göster" aria-controls="rate-chart-scroll">‹</button>
             <button id="rate-chart-next" type="button" aria-label="Sonraki bankaları göster" aria-controls="rate-chart-scroll">›</button>
+          </div>
+        </figure>
+        <figure id="equivalent-chart" class="rate-chart equivalent-chart" hidden aria-labelledby="equivalent-chart-title">
+          <figcaption class="rate-chart-header">
+            <h2 id="equivalent-chart-title" class="rate-chart-title">Vadeli Mevduat Eşdeğeri</h2>
+            <p id="equivalent-chart-summary" class="rate-chart-summary"></p>
+          </figcaption>
+          <div class="rate-chart-body">
+            <div id="equivalent-chart-axis" class="rate-chart-axis" aria-hidden="true"></div>
+            <div id="equivalent-chart-scroll" class="rate-chart-scroll" tabindex="0" role="region" aria-label="Vadeli mevduat eşdeğeri oranları, yatay kaydırılabilir">
+              <ul id="equivalent-chart-list" class="rate-chart-list" role="list"></ul>
+            </div>
+          </div>
+          <div id="equivalent-chart-hint" class="rate-chart-hint" hidden>
+            <span>Tüm bankaları görmek için yana kaydırın</span>
+            <button id="equivalent-chart-prev" type="button" aria-label="Önceki bankaları göster" aria-controls="equivalent-chart-scroll">‹</button>
+            <button id="equivalent-chart-next" type="button" aria-label="Sonraki bankaları göster" aria-controls="equivalent-chart-scroll">›</button>
           </div>
         </figure>
         <h2 class="results-title">Günlük Yaklaşık Getiri</h2>
@@ -139,6 +156,6 @@
   </template>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"></script>
-  <script src="app.js?v=31"></script>
+  <script src="app.js?v=32"></script>
 </body>
 </html>

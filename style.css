@@ -209,7 +209,7 @@ body {
 
 .rate-chart-body {
   display: grid;
-  grid-template-columns: 2.5rem minmax(0, 1fr);
+  grid-template-columns: 2.85rem minmax(0, 1fr);
 }
 
 .rate-chart-axis {
@@ -278,6 +278,10 @@ body {
 
 .rate-chart-column-pinned .rate-chart-bar {
   background: linear-gradient(180deg, #8455d3, #5b2a9b);
+}
+
+.equivalent-chart .rate-chart-column:not(.rate-chart-column-pinned) .rate-chart-bar {
+  background: linear-gradient(180deg, #26998c, #13655d);
 }
 
 .rate-chart-value {

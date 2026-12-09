@@ -51,24 +51,44 @@ test("The rate chart reuses the current eligible results and every catalog produ
   inputs.get("gun-sayisi").value = "32";
   await vm.runInContext("handleCalculate()", ctx);
   const chart = vm.runInContext("buildRateChart(rows)", ctx);
-  assert.equal(chart.rows[0].name, "Hadi Katılım Bankası");
-  assert.equal(chart.rows[0].pinned, true);
-  assert.deepEqual(Array.from(chart.rows, row => row.rate),
-    Array.from(ctx.rows.filter(row => row.type === "eligible"), row => row.data.yillikBrutOran));
-  assert.ok(chart.max >= Math.max(...chart.rows.map(row => row.rate * 100)));
+  const equivalent = vm.runInContext('buildRateChart(rows, "vadeliMevduatEsdegeri")', ctx);
+  assert.equal(chart.find(row => row.name === "Hadi Katılım Bankası").pinned, true);
+  const eligible = ctx.rows.filter(row => row.type === "eligible");
+  for (const [rows, field] of [[chart, "yillikBrutOran"], [equivalent, "vadeliMevduatEsdegeri"]]) {
+    assert.deepEqual(Array.from(rows, row => row.rate),
+      Array.from(eligible, row => row.data[field]).sort((a, b) => b - a));
+  }
+  const scale = vm.runInContext('rateChartScale([...buildRateChart(rows), ...buildRateChart(rows, "vadeliMevduatEsdegeri")])', ctx);
+  assert.ok(scale.max >= Math.max(...[...chart, ...equivalent].map(row => row.rate * 100)));
   const logos = vm.runInContext("Array.from(groupByBank(data).keys(), name => CHART_BRANDS.get(name)?.[1])", ctx);
   assert.equal(new Set(logos).size, logos.length);
   for (const logo of logos) {
     assert.ok(logo && fs.statSync(path.join(root, "icons", "banks", logo)).size > 0, `Catalog logo missing: ${logo}`);
   }
-  assert.equal(vm.runInContext('buildRateChart([{ type:"ineligible", data:{} }]).rows.length', ctx), 0);
+  assert.equal(vm.runInContext('buildRateChart([{ type:"ineligible", data:{} }]).length', ctx), 0);
   const alternative = load(entries);
   alternative.inputs.get("principal").value = "5000";
   alternative.inputs.get("gun-sayisi").value = "2";
   await vm.runInContext("handleCalculate()", alternative.ctx);
   const smallerChart = vm.runInContext("buildRateChart(rows)", alternative.ctx);
-  assert.ok(smallerChart.rows.length < chart.rows.length);
-  assert.ok(!smallerChart.rows.some(row => row.label === "DenizBank"));
+  assert.ok(smallerChart.length < chart.length);
+  assert.ok(!smallerChart.some(row => row.label === "DenizBank"));
+});
+
+test("Gross and equivalent charts rank independently, without promoting Hadi or filling unknown equivalents", () => {
+  const { ctx } = load(entries);
+  const result = vm.runInContext(`(() => {
+    const sample = [
+      [PINNED_BANK, .39, .35], ["A Bank", .40, .34], ["B Bank", .35, .36], ["C Bank", .41, null],
+    ].map(([banka, yillikBrutOran, vadeliMevduatEsdegeri]) => ({
+      type: "eligible", data: { banka, yillikBrutOran, vadeliMevduatEsdegeri },
+    }));
+    const gross = buildRateChart(sample);
+    const equivalent = buildRateChart(sample, "vadeliMevduatEsdegeri");
+    return { gross: gross.map(x => x.name), equivalent: equivalent.map(x => x.name) };
+  })()`, ctx);
+  assert.deepEqual(Array.from(result.gross), ["C Bank", "A Bank", "Hadi Katılım Bankası", "B Bank"]);
+  assert.deepEqual(Array.from(result.equivalent), ["B Bank", "Hadi Katılım Bankası", "A Bank"]);
 });
 
 test("Hadi stays first; tagged general products return without exposing old or fund-backed rates", async () => {

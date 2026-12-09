@@ -51,14 +51,8 @@ const resultsSection = document.getElementById("results-section");
 const resultsList = document.getElementById("results-list");
 const cardTemplate = document.getElementById("bank-card-template");
 const ineligibleCardTemplate = document.getElementById("ineligible-card-template");
-const rateChart = document.getElementById("rate-chart");
-const rateChartAxis = document.getElementById("rate-chart-axis");
-const rateChartList = document.getElementById("rate-chart-list");
-const rateChartScroll = document.getElementById("rate-chart-scroll");
-const rateChartSummary = document.getElementById("rate-chart-summary");
-const rateChartHint = document.getElementById("rate-chart-hint");
-const rateChartPrev = document.getElementById("rate-chart-prev");
-const rateChartNext = document.getElementById("rate-chart-next");
+const grossRateChart = getRateChart("rate-chart");
+const equivalentRateChart = getRateChart("equivalent-chart");
 
 const tlFormatter = new Intl.NumberFormat("tr-TR", {
   style: "currency",
@@ -361,41 +355,58 @@ function renderIneligibleCard(item, rank) {
   return node;
 }
 
-function buildRateChart(items) {
-  const rows = items
-    .filter(({ type, data }) => type === "eligible" && Number.isFinite(data.yillikBrutOran) && data.yillikBrutOran >= 0)
+function getRateChart(id) {
+  const root = document.getElementById(id);
+  if (!root) return null;
+  const part = (name) => document.getElementById(`${id}-${name}`);
+  return {
+    root, axis: part("axis"), list: part("list"), scroll: part("scroll"),
+    summary: part("summary"), hint: part("hint"), prev: part("prev"), next: part("next"),
+  };
+}
+
+function buildRateChart(items, field = "yillikBrutOran") {
+  return items
+    .filter(({ type, data }) => type === "eligible" && Number.isFinite(data[field]) && data[field] >= 0)
     .map(({ data }) => {
       const [label, logo] = CHART_BRANDS.get(data.banka) ?? [data.banka, null];
-      return { label, logo, name: formatBankCardName(data), rate: data.yillikBrutOran, pinned: data.banka === PINNED_BANK };
-    });
+      return { label, logo, name: formatBankCardName(data), rate: data[field], pinned: data.banka === PINNED_BANK };
+    })
+    .sort((a, b) => b.rate - a.rate || a.name.localeCompare(b.name, "tr"));
+}
+
+function rateChartScale(rows) {
   const largestRate = Math.max(0, ...rows.map(({ rate }) => rate * 100));
-  const step = largestRate <= 20 ? 5 : largestRate <= 60 ? 10 : 20;
-  return { rows, step, max: Math.max(step, Math.ceil(largestRate / step) * step) };
+  const target = Math.max(5, largestRate / 5);
+  const unit = 10 ** Math.floor(Math.log10(target));
+  const step = [1, 2, 2.5, 5, 10].map((n) => n * unit).find((n) => n >= target);
+  return { step, max: Math.max(step, Math.ceil(largestRate / step) * step) };
 }
 
-function updateRateChartHint() {
-  const maxScroll = rateChartScroll.scrollWidth - rateChartScroll.clientWidth;
-  rateChartHint.hidden = maxScroll <= 1;
-  rateChartScroll.tabIndex = maxScroll > 1 ? 0 : -1;
-  rateChartPrev.disabled = rateChartScroll.scrollLeft <= 1;
-  rateChartNext.disabled = rateChartScroll.scrollLeft + 1 >= maxScroll;
+function updateRateChartHint({ scroll, hint, prev, next }) {
+  const maxScroll = scroll.scrollWidth - scroll.clientWidth;
+  hint.hidden = maxScroll <= 1;
+  scroll.tabIndex = maxScroll > 1 ? 0 : -1;
+  prev.disabled = scroll.scrollLeft <= 1;
+  next.disabled = scroll.scrollLeft + 1 >= maxScroll;
 }
 
-function renderRateChart(items, principal, days) {
-  if (!rateChart) return;
-  const { rows, step, max } = buildRateChart(items);
-  rateChart.hidden = rows.length === 0;
-  rateChartList.replaceChildren();
-  rateChartAxis.replaceChildren();
-  if (rateChart.hidden) return;
+function renderRateChart(chart, rows, { step, max }, principal, days) {
+  if (!chart) return;
+  const { root, list, axis, summary, scroll } = chart;
+  root.hidden = rows.length === 0;
+  list.replaceChildren();
+  axis.replaceChildren();
+  if (root.hidden) return;
 
-  rateChartSummary.textContent = `${formatTLWhole(principal)} · ${days.toLocaleString("tr-TR")} gün · ${rows.length} ürün`;
-  rateChartList.style.setProperty("--grid-step", `${100 * step / max}%`);
-  for (let tick = 0; tick <= max; tick += step) {
+  summary.textContent = `${formatTLWhole(principal)} · ${days.toLocaleString("tr-TR")} gün · ${rows.length} ürün`;
+  list.style.setProperty("--grid-step", `${100 * step / max}%`);
+  for (let i = 0; i <= Math.round(max / step); i++) {
+    const tick = i * step;
     const label = document.createElement("span");
-    label.textContent = `%${tick}`;
+    label.textContent = `%${tick.toLocaleString("tr-TR")}`;
     label.style.bottom = `${100 * tick / max}%`;
-    rateChartAxis.append(label);
+    axis.append(label);
   }
   for (const row of rows) {
     const column = document.createElement("li");
@@ -426,10 +437,10 @@ function renderRateChart(items, principal, days) {
     name.textContent = row.label;
     brand.append(name);
     column.append(plot, brand);
-    rateChartList.append(column);
+    list.append(column);
   }
-  rateChartScroll.scrollLeft = 0;
-  updateRateChartHint();
+  scroll.scrollLeft = 0;
+  updateRateChartHint(chart);
 }
 
 function renderResults(items, principal, days) {
@@ -445,7 +456,11 @@ function renderResults(items, principal, days) {
   });
 
   resultsSection.hidden = items.length === 0;
-  renderRateChart(items, principal, days);
+  const gross = buildRateChart(items);
+  const equivalent = buildRateChart(items, "vadeliMevduatEsdegeri");
+  const scale = rateChartScale([...gross, ...equivalent]);
+  renderRateChart(grossRateChart, gross, scale, principal, days);
+  renderRateChart(equivalentRateChart, equivalent, scale, principal, days);
 }
 
 function showInputError(message) {
@@ -547,12 +562,14 @@ async function handleCalculate() {
 }
 
 calculateBtn.addEventListener("click", handleCalculate);
-if (rateChart) {
-  for (const [button, direction] of [[rateChartPrev, -1], [rateChartNext, 1]]) {
-    button.addEventListener("click", () => rateChartScroll.scrollBy(direction * rateChartScroll.clientWidth * .8, 0));
+for (const chart of [grossRateChart, equivalentRateChart]) {
+  if (!chart) continue;
+  for (const [button, direction] of [[chart.prev, -1], [chart.next, 1]]) {
+    button.addEventListener("click", () => chart.scroll.scrollBy(direction * chart.scroll.clientWidth * .8, 0));
   }
-  rateChartScroll.addEventListener("scroll", updateRateChartHint, { passive: true });
-  if (typeof ResizeObserver !== "undefined") new ResizeObserver(updateRateChartHint).observe(rateChartScroll);
+  const update = () => updateRateChartHint(chart);
+  chart.scroll.addEventListener("scroll", update, { passive: true });
+  if (typeof ResizeObserver !== "undefined") new ResizeObserver(update).observe(chart.scroll);
 }
 principalInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
