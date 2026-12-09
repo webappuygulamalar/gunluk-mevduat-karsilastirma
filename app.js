@@ -53,6 +53,16 @@ const cardTemplate = document.getElementById("bank-card-template");
 const ineligibleCardTemplate = document.getElementById("ineligible-card-template");
 const grossRateChart = getRateChart("rate-chart");
 const equivalentRateChart = getRateChart("equivalent-chart");
+const wideRateChart = {
+  dialog: document.getElementById("rate-wide-dialog"),
+  shell: document.getElementById("rate-wide-shell"),
+  close: document.getElementById("rate-wide-close"),
+  title: document.getElementById("rate-wide-title"),
+  summary: document.getElementById("rate-wide-summary"),
+  axis: document.getElementById("rate-wide-axis"),
+  list: document.getElementById("rate-wide-list"),
+};
+let wideChartSession = null;
 
 const tlFormatter = new Intl.NumberFormat("tr-TR", {
   style: "currency",
@@ -362,6 +372,7 @@ function getRateChart(id) {
   return {
     root, axis: part("axis"), list: part("list"), scroll: part("scroll"),
     summary: part("summary"), hint: part("hint"), prev: part("prev"), next: part("next"),
+    title: part("title"), wide: part("wide"),
   };
 }
 
@@ -441,6 +452,47 @@ function renderRateChart(chart, rows, { step, max }, principal, days) {
   }
   scroll.scrollLeft = 0;
   updateRateChartHint(chart);
+}
+
+async function showWideRateChart(chart) {
+  const { dialog, shell, title, summary, axis, list } = wideRateChart;
+  if (!dialog?.showModal || dialog.open || chart.root.hidden) return;
+  title.textContent = chart.title.textContent;
+  summary.textContent = chart.summary.textContent;
+  axis.replaceChildren(...Array.from(chart.axis.children, (label) => label.cloneNode(true)));
+  list.replaceChildren(...Array.from(chart.list.children, (column) => column.cloneNode(true)));
+  list.style.setProperty("--grid-step", chart.list.style.getPropertyValue("--grid-step"));
+  shell.classList.toggle("equivalent-chart", chart === equivalentRateChart);
+  const session = { trigger: chart.wide, locked: false };
+  wideChartSession = session;
+  dialog.showModal();
+
+  // Bazı telefonlar yalnızca tam ekranda yön kilidine izin verir. İzin yoksa
+  // dialog, portre ekranda CSS ile yatay dönmüş görünümünü korur.
+  if (typeof matchMedia !== "function" || !matchMedia("(pointer: coarse) and (orientation: portrait)").matches ||
+      typeof screen.orientation?.lock !== "function" || typeof shell.requestFullscreen !== "function" || document.fullscreenElement) return;
+  try {
+    await shell.requestFullscreen();
+    if (wideChartSession !== session || !dialog.open) {
+      if (document.fullscreenElement === shell) await document.exitFullscreen();
+      return;
+    }
+    await screen.orientation.lock("landscape");
+    if (wideChartSession === session && dialog.open) session.locked = true;
+    else if (!wideChartSession) screen.orientation.unlock();
+  } catch {
+    if (wideChartSession === session && document.fullscreenElement === shell) {
+      await document.exitFullscreen().catch(() => {});
+    }
+  }
+}
+
+function finishWideRateChart() {
+  const session = wideChartSession;
+  wideChartSession = null;
+  if (session?.locked) screen.orientation.unlock();
+  if (document.fullscreenElement === wideRateChart.shell) document.exitFullscreen().catch(() => {});
+  session?.trigger.focus({ preventScroll: true });
 }
 
 function renderResults(items, principal, days) {
@@ -564,6 +616,7 @@ async function handleCalculate() {
 calculateBtn.addEventListener("click", handleCalculate);
 for (const chart of [grossRateChart, equivalentRateChart]) {
   if (!chart) continue;
+  chart.wide?.addEventListener("click", () => showWideRateChart(chart));
   for (const [button, direction] of [[chart.prev, -1], [chart.next, 1]]) {
     button.addEventListener("click", () => chart.scroll.scrollBy(direction * chart.scroll.clientWidth * .8, 0));
   }
@@ -571,6 +624,11 @@ for (const chart of [grossRateChart, equivalentRateChart]) {
   chart.scroll.addEventListener("scroll", update, { passive: true });
   if (typeof ResizeObserver !== "undefined") new ResizeObserver(update).observe(chart.scroll);
 }
+wideRateChart.close?.addEventListener("click", () => wideRateChart.dialog.close());
+wideRateChart.dialog?.addEventListener("close", finishWideRateChart);
+wideRateChart.dialog?.addEventListener("click", (event) => {
+  if (event.target === wideRateChart.dialog) wideRateChart.dialog.close();
+});
 principalInput.addEventListener("keydown", (event) => {
   if (event.key === "Enter") {
     handleCalculate();

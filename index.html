@@ -16,7 +16,7 @@
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
-  <link rel="stylesheet" href="style.css?v=32" />
+  <link rel="stylesheet" href="style.css?v=33" />
 </head>
 <body>
   <div class="app">
@@ -72,7 +72,7 @@
             </div>
           </div>
           <div id="rate-chart-hint" class="rate-chart-hint" hidden>
-            <span>Tüm bankaları görmek için yana kaydırın</span>
+            <button id="rate-chart-wide" class="rate-chart-all" type="button" aria-haspopup="dialog" aria-controls="rate-wide-dialog">Tüm Bankalar</button>
             <button id="rate-chart-prev" type="button" aria-label="Önceki bankaları göster" aria-controls="rate-chart-scroll">‹</button>
             <button id="rate-chart-next" type="button" aria-label="Sonraki bankaları göster" aria-controls="rate-chart-scroll">›</button>
           </div>
@@ -89,7 +89,7 @@
             </div>
           </div>
           <div id="equivalent-chart-hint" class="rate-chart-hint" hidden>
-            <span>Tüm bankaları görmek için yana kaydırın</span>
+            <button id="equivalent-chart-wide" class="rate-chart-all" type="button" aria-haspopup="dialog" aria-controls="rate-wide-dialog">Tüm Bankalar</button>
             <button id="equivalent-chart-prev" type="button" aria-label="Önceki bankaları göster" aria-controls="equivalent-chart-scroll">‹</button>
             <button id="equivalent-chart-next" type="button" aria-label="Sonraki bankaları göster" aria-controls="equivalent-chart-scroll">›</button>
           </div>
@@ -103,6 +103,26 @@
       Hesaplamalar %17,5 stopaj ve 365 gün üzerinden yapılır. Dönem tahmini, bugünkü oranın değişmediğini varsayar; tanışma sonrası getiri dahil değildir. Tahmini kâr payı taahhüt değildir.
     </footer>
   </div>
+
+  <dialog id="rate-wide-dialog" class="rate-wide-dialog" aria-labelledby="rate-wide-title">
+    <div id="rate-wide-shell" class="rate-wide-shell">
+      <div class="rate-wide-view">
+        <header class="rate-wide-header">
+          <div>
+            <h2 id="rate-wide-title" class="rate-chart-title"></h2>
+            <p id="rate-wide-summary" class="rate-chart-summary"></p>
+          </div>
+          <button id="rate-wide-close" class="rate-wide-close" type="button" autofocus>Kapat</button>
+        </header>
+        <div class="rate-chart-body">
+          <div id="rate-wide-axis" class="rate-chart-axis" aria-hidden="true"></div>
+          <div class="rate-chart-scroll" tabindex="0" role="region" aria-label="Tüm banka oranları">
+            <ul id="rate-wide-list" class="rate-chart-list" role="list"></ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </dialog>
 
   <template id="bank-card-template">
     <article class="bank-card">
@@ -156,6 +176,6 @@
   </template>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"></script>
-  <script src="app.js?v=32"></script>
+  <script src="app.js?v=33"></script>
 </body>
 </html>

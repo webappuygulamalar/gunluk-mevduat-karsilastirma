@@ -345,6 +345,132 @@ body {
   cursor: default;
 }
 
+.rate-chart-hint .rate-chart-all {
+  width: auto;
+  padding: 0 .7rem;
+  background: #f5f7fa;
+  color: #52637a;
+  font: 600 .76rem/1.2 system-ui, sans-serif;
+}
+
+.rate-chart-all:focus-visible, .rate-wide-close:focus-visible {
+  outline: 2px solid var(--turquoise-dark);
+  outline-offset: 2px;
+}
+
+.rate-wide-dialog {
+  width: min(96vw, 90rem);
+  max-width: none;
+  max-height: 94dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 16px;
+  color: var(--text);
+  background: #fff;
+}
+
+.rate-wide-dialog::backdrop {
+  background: rgba(11, 31, 58, .65);
+}
+
+body:has(.rate-wide-dialog[open]) {
+  overflow: hidden;
+}
+
+.rate-wide-shell:fullscreen {
+  background: #fff;
+  overflow: auto;
+}
+
+.rate-wide-view {
+  --plot-height: clamp(6rem, 35vmin, 15rem);
+  --chart-grid: #dce5ee;
+  overflow: auto;
+  padding: .7rem 1rem .5rem;
+  background: #fff;
+}
+
+.rate-wide-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: .75rem;
+  margin-bottom: .4rem;
+}
+
+.rate-wide-close {
+  min-height: 2.75rem;
+  padding: 0 .8rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: #f5f7fa;
+  color: var(--navy);
+  font: 650 .82rem/1.2 system-ui, sans-serif;
+  cursor: pointer;
+}
+
+.rate-wide-view .rate-chart-list {
+  width: 100%;
+  min-width: 0;
+}
+
+.rate-wide-view .rate-chart-column {
+  flex: 1 1 0;
+  width: auto;
+}
+
+.rate-wide-view .rate-chart-value {
+  font-size: clamp(.48rem, 1.2vmax, .8rem);
+  line-height: 1;
+}
+
+.rate-wide-view .rate-chart-brand {
+  font-size: clamp(.48rem, 1.2vmax, .73rem);
+}
+
+.rate-wide-view .rate-chart-logo {
+  height: clamp(.95rem, 2.8vmax, 1.65rem);
+}
+
+@media (max-width: 900px) and (orientation: landscape), (max-height: 900px) and (orientation: portrait) {
+  .rate-wide-view .rate-chart-scroll {
+    padding-top: 1.7rem;
+  }
+
+  .rate-wide-view .rate-chart-axis {
+    margin-top: 1.7rem;
+  }
+
+  .rate-wide-view .rate-chart-value {
+    transform: translateX(-50%) scaleX(.88);
+  }
+
+  .rate-wide-view .rate-chart-column:nth-child(even) .rate-chart-value {
+    margin-bottom: .8rem;
+  }
+}
+
+@media (orientation: portrait) {
+  .rate-wide-dialog {
+    inset: 0;
+    width: 100dvw;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border-radius: 0;
+    overflow: hidden;
+  }
+
+  .rate-wide-view {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100dvh;
+    height: 100dvw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+}
+
 @media (min-width: 800px) {
   .rate-chart {
     position: relative;
