@@ -228,27 +228,26 @@ function earningBalance(entry, balance) {
   return entry.banka === CAPPED_RATE_BANK ? Math.min(net, 100_000_000) : net;
 }
 
-function simulateCompoundNetReturn(entry, principal, days, bands = [entry]) {
+function simulateCompoundNetReturn(entry, principal, days) {
+  // Dönem tahmini başlangıç bandını sabit tutar; yalnızca bakiye bileşik büyür.
   let balance = principal;
   for (let day = 0; day < days; day++) {
-    const band = findBandForBank(bands, Math.round(balance * 100) / 100);
-    if (!band) return null; // doğrulanmış tutar sınırının ötesinde oran varsayma
-    const gunlukBrutGetiri = (earningBalance(band, balance) * band.yillikBrutOran) / YIL_GUN;
+    const gunlukBrutGetiri = (earningBalance(entry, balance) * entry.yillikBrutOran) / YIL_GUN;
     const gunlukNetGetiri = gunlukBrutGetiri * NET_KATSAYI;
     balance += gunlukNetGetiri;
   }
   return balance - principal;
 }
 
-function calculateResult(entry, principal, gunSayisi, bands = [entry]) {
+function calculateResult(entry, principal, gunSayisi) {
   const projectionDays = entry.tanismaGun == null ? gunSayisi : Math.min(gunSayisi, entry.tanismaGun);
   const vadesizdeKalan = getVadesizdeKalan(entry, principal);
   const degerlenecekTutar = earningBalance(entry, principal);
   const gunlukBrutGetiri = (degerlenecekTutar * entry.yillikBrutOran) / YIL_GUN;
   const gunlukNetGetiri = gunlukBrutGetiri * NET_KATSAYI;
-  const donemNetGetiri = simulateCompoundNetReturn(entry, principal, projectionDays, bands);
+  const donemNetGetiri = simulateCompoundNetReturn(entry, principal, projectionDays);
   const vadeliMevduatEsdegeri =
-    principal > 0 && projectionDays > 0 && donemNetGetiri !== null
+    principal > 0 && projectionDays > 0
       ? ((donemNetGetiri / principal) * (YIL_GUN / projectionDays)) / NET_KATSAYI
       : null;
 
@@ -319,8 +318,7 @@ function renderEligibleCard(result, rank) {
     result.degerlenecekTutar
   );
   node.querySelector(".stat-label-donem").textContent = `İlk ${result.gunSayisi} Günde Yaklaşık Getiri`;
-  node.querySelector(".stat-otuzgun").textContent = result.donemNetGetiri === null
-    ? "Limit aşılıyor" : formatTL(result.donemNetGetiri);
+  node.querySelector(".stat-otuzgun").textContent = formatTL(result.donemNetGetiri);
 
   return node;
 }
@@ -412,7 +410,7 @@ async function handleCalculate() {
       if (band && earningBalance(band,principal)>0) {
         return {
           type: "eligible",
-          data: calculateResult(band, principal, gunSayisi, entries),
+          data: calculateResult(band, principal, gunSayisi),
         };
       }
       return {

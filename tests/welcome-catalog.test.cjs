@@ -75,8 +75,8 @@ test("The projection stops at the welcome period and an interest-free balance is
     const vakif=banks.get("VakıfBank ARI Hesabı");
     const yapi=banks.get("Yapı Kredi Sınırsız Hesap");
     const first=findBandForBank(yapi,100000);
-    const day30=calculateResult(first,100000,30,yapi);
-    const day32=calculateResult(first,100000,32,yapi);
+    const day30=calculateResult(first,100000,30);
+    const day32=calculateResult(first,100000,32);
     return [
       findBandForBank(vakif,49999.99)===undefined,
       findBandForBank(vakif,50000).vadesizOran,
@@ -89,14 +89,43 @@ test("The projection stops at the welcome period and an interest-free balance is
   assert.deepEqual(Array.from(output),[true,20,10,30,true,true]);
 });
 
+test("Compound returns keep the opening band after crossing another band or the product maximum", async () => {
+  const banka = "Test Hesabı";
+  const bands = [
+    { banka, altLimit: 0, ustLimit: 49999.99, vadesizdeKalacak: 0, yillikBrutOran: .40, genelOran: true },
+    { banka, altLimit: 50000, ustLimit: 100000, vadesizdeKalacak: 5000, yillikBrutOran: .30, genelOran: true },
+  ];
+
+  for (const [principal, band] of [[49990, bands[0]], [99990, bands[1]]]) {
+    const dailyRate = band.yillikBrutOran * .825 / 365;
+    const firstGain = (principal - band.vadesizdeKalacak) * dailyRate;
+    assert.ok(principal + firstGain > band.ustLimit);
+    const expected = firstGain + (principal + firstGain - band.vadesizdeKalacak) * dailyRate;
+    const { ctx, inputs } = load(bands);
+    inputs.get("principal").value = String(principal);
+    inputs.get("gun-sayisi").value = "2";
+    await vm.runInContext("handleCalculate()", ctx);
+    const { data } = ctx.rows.find(row => row.data.banka === banka);
+    assert.equal(data.yillikBrutOran, band.yillikBrutOran);
+    assert.ok(Math.abs(data.donemNetGetiri - expected) < 1e-8,
+      `Expected ${expected}, got ${data.donemNetGetiri} for ${principal} TL`);
+  }
+
+  const { ctx, inputs } = load(bands);
+  inputs.get("principal").value = "100001";
+  inputs.get("gun-sayisi").value = "2";
+  await vm.runInContext("handleCalculate()", ctx);
+  assert.equal(ctx.rows.find(row => row.data.banka === banka).type, "ineligible");
+});
+
 test("A general-rate product uses the requested days and Ziraat keeps the interest cap", () => {
   const {ctx}=load(entries);
   const actual=vm.runInContext(`(() => {
     const groups=groupByBank(data);
     const enpara=groups.get("Enpara Birikim Hesabı");
     const ziraat=groups.get("Ziraat Bankası Günlük Kazanan Hesap");
-    return [calculateResult(findBandForBank(enpara,100000),100000,45,enpara).gunSayisi,
-      calculateResult(findBandForBank(ziraat,120000000),120000000,45,ziraat).degerlenecekTutar];
+    return [calculateResult(findBandForBank(enpara,100000),100000,45).gunSayisi,
+      calculateResult(findBandForBank(ziraat,120000000),120000000,45).degerlenecekTutar];
   })()`,ctx);
   assert.deepEqual(Array.from(actual),[45,100000000]);
 });
