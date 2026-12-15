@@ -1,4 +1,4 @@
-const CACHE_NAME = "gunluk-mevduat-v33";
+const CACHE_NAME = "gunluk-mevduat-v34";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -71,7 +71,7 @@ self.addEventListener("fetch", (event) => {
   // TAMAMEN görmezden gelinir — tarayıcı bu istekleri doğrudan ağa
   // gönderir, hiçbir Cache Storage kaydı oluşmaz/okunmaz.
   if (url.pathname.endsWith("/admin.html") || url.pathname.endsWith("/admin.js") ||
-      url.pathname.endsWith("/admin.css") || url.pathname.endsWith("/sw.js")) {
+      url.pathname.endsWith("/admin.css") || url.pathname.endsWith("/admin-manifest.json") || url.pathname.endsWith("/sw.js")) {
     return;
   }
 
@@ -83,4 +83,27 @@ self.addEventListener("fetch", (event) => {
   event.respondWith(
     networkFirst(event.request, isBankData ? { cache: "no-store" } : undefined)
   );
+});
+
+self.addEventListener("push", (event) => {
+  let alert;
+  try { alert = event.data?.json(); } catch { return; }
+  if (alert?.type !== "unresolved-bank-rate-alerts" || !Number.isInteger(alert.count) || alert.count < 1) return;
+  event.waitUntil(self.registration.showNotification("Banka oranı kontrolü", {
+    body: "Tekrar kontrolüne rağmen çözülemeyen bir sorun var. Ayrıntılar yönetim panelinde.",
+    icon: new URL("./icons/icon-192.png", self.registration.scope).href,
+    tag: "unresolved-bank-rate-alerts",
+  }));
+});
+
+self.addEventListener("notificationclick", (event) => {
+  if (event.notification.tag !== "unresolved-bank-rate-alerts") return;
+  event.notification.close();
+  const adminUrl = new URL("./admin.html", self.registration.scope).href;
+  event.waitUntil((async () => {
+    const open = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const found = open.find((client) => client.url === adminUrl);
+    if (found) return found.focus();
+    return self.clients.openWindow(adminUrl);
+  })());
 });

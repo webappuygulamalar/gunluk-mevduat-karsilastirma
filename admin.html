@@ -3,6 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
   <title>Günlük Mevduat — Yönetim Paneli</title>
   <meta name="robots" content="noindex, nofollow" />
   <!-- Yerel dev sunucusu (python -m http.server) hiçbir Cache-Control
@@ -13,6 +14,8 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
+  <link rel="manifest" href="admin-manifest.json" />
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
   <link rel="stylesheet" href="admin.css?v=9" />
 </head>
 <body>
@@ -66,6 +69,12 @@
       <div id="check-health-banner" class="health-banner" hidden></div>
       <p class="muted" id="check-last-run-text">Son kontrol: —</p>
       <p class="muted" id="check-last-success-text">Son başarılı kontrol: —</p>
+      <details id="rate-push-panel">
+        <summary>Telefon bildirimleri</summary>
+        <p class="muted">Yalnızca sabahki tekrar kontrolünden sonra çözülemeyen sorunlarda bildirim gönderilir.</p>
+        <p id="rate-push-status" class="muted" role="status">Bildirim desteği kontrol ediliyor.</p>
+        <button id="rate-push-toggle" class="secondary" type="button" disabled>Bu cihazda aç</button>
+      </details>
 
       <div id="check-summary-grid" class="stat-grid stat-grid-simple">
         <div class="stat-tile stat-tile-ok"><span class="stat-label">Değişiklik yok</span><span class="stat-value" id="stat-nochange">—</span></div>
@@ -326,6 +335,6 @@
   </dialog>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"></script>
-  <script src="admin.js?v=9"></script>
+  <script src="admin.js?v=10"></script>
 </body>
 </html>

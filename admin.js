@@ -11,6 +11,8 @@ const SUPABASE_ANON_KEY = "sb_publishable_u3slgRop1E6jLLJVSprLnA_RZPkgy-g";
 const client = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
 const EDGE_FUNCTION_URL = `${SUPABASE_URL}/functions/v1/check-bank-rates`;
+// Web Push application server public key. The private key is in Supabase.
+const RATE_PUSH_PUBLIC_KEY = "BG-GfBDD-X_WM-sOiUf5-D_GvXLSWkaRpqlI-IsvT9uaFHYnLa4rbmM-DjOkW4Dodn9pFBby95wDyitLzm9c5Tc";
 
 const loginView = document.getElementById("login-view");
 const deniedView = document.getElementById("denied-view");
@@ -47,6 +49,96 @@ let currentUser = null;
 let activeRatesById = new Map();
 let proposalContext = null; // { rate, mode: 'update' | 'disable' }
 let manualEditContext = null; // { rate }
+const ratePushToggle = document.getElementById("rate-push-toggle");
+const ratePushStatus = document.getElementById("rate-push-status");
+let ratePushState = null;
+
+function ratePushPublicKey() {
+  const base64 = RATE_PUSH_PUBLIC_KEY.replace(/-/g, "+").replace(/_/g, "/");
+  return Uint8Array.from(atob(base64.padEnd(Math.ceil(base64.length / 4) * 4, "=")), (c) => c.charCodeAt(0));
+}
+
+function showRatePushState() {
+  ratePushToggle.disabled = !ratePushState ||
+    (!ratePushState.enabled && window.Notification.permission === "denied");
+  ratePushToggle.textContent = ratePushState?.enabled ? "Bu cihazda kapat" : "Bu cihazda aç";
+  if (window.Notification.permission === "denied") {
+    ratePushStatus.textContent = "Bildirim izni kapalı. Tarayıcı veya telefon ayarlarından izin verebilirsin.";
+  } else {
+    ratePushStatus.textContent = ratePushState?.enabled
+      ? "Bu cihazda açık. Bilgisayar kapalıyken de yalnızca açık kalan sorunlar gelir."
+      : "Bu cihazda kapalı.";
+  }
+}
+
+async function prepareRatePush(userId) {
+  if (!ratePushToggle) return;
+  ratePushState = null;
+  ratePushToggle.disabled = true;
+  if (!window.isSecureContext || !("serviceWorker" in navigator) ||
+      !("PushManager" in window) || !("Notification" in window)) {
+    ratePushStatus.textContent = "Bu tarayıcı telefon bildirimini desteklemiyor. iPhone’da bu paneli ana ekrana ekleyip simgesinden aç.";
+    return;
+  }
+  try {
+    const deviceKey = "bank-rate-push-device";
+    const deviceId = localStorage.getItem(deviceKey) || crypto.randomUUID();
+    localStorage.setItem(deviceKey, deviceId);
+    await navigator.serviceWorker.register("./sw.js");
+    const reg = await navigator.serviceWorker.ready;
+    const [subscription, registered] = await Promise.all([
+      reg.pushManager.getSubscription(),
+      client.rpc("rate_push_device_enabled", { p_device_id: deviceId }),
+    ]);
+    if (currentUser?.id !== userId) return;
+    if (registered.error) throw registered.error;
+    ratePushState = { reg, subscription, deviceId, enabled: Boolean(subscription && registered.data) };
+    showRatePushState();
+  } catch {
+    ratePushStatus.textContent = "Telefon bildirimi hazırlanamadı. Sayfayı yenileyip tekrar dene.";
+  }
+}
+
+ratePushToggle?.addEventListener("click", async () => {
+  const state = ratePushState;
+  if (!state || !currentUser) return;
+  ratePushToggle.disabled = true;
+  let newlySubscribed = null;
+  try {
+    if (state.enabled) {
+      const result = await client.rpc("set_rate_push_device", {
+        p_device_id: state.deviceId, p_endpoint: null, p_p256dh: null, p_auth: null,
+      });
+      if (result.error) throw result.error;
+      state.enabled = false;
+      await state.subscription?.unsubscribe().catch(() => {});
+      state.subscription = await state.reg.pushManager.getSubscription();
+    } else {
+      // subscribe() is called directly from the tap so iOS can show its prompt.
+      if (!state.subscription) {
+        newlySubscribed = await state.reg.pushManager.subscribe({
+          userVisibleOnly: true, applicationServerKey: ratePushPublicKey(),
+        });
+      }
+      const subscription = newlySubscribed || state.subscription;
+      const details = subscription.toJSON();
+      const result = await client.rpc("set_rate_push_device", {
+        p_device_id: state.deviceId, p_endpoint: details.endpoint,
+        p_p256dh: details.keys?.p256dh, p_auth: details.keys?.auth,
+      });
+      if (result.error) throw result.error;
+      state.subscription = subscription;
+      state.enabled = true;
+    }
+    showRatePushState();
+  } catch {
+    if (newlySubscribed) await newlySubscribed.unsubscribe().catch(() => {});
+    showRatePushState();
+    if (window.Notification.permission !== "denied") {
+      ratePushStatus.textContent = "Bildirim ayarı tamamlanamadı. Tekrar deneyebilirsin.";
+    }
+  }
+});
 
 const percentFmt = new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const numberFmt = new Intl.NumberFormat("tr-TR", { maximumFractionDigits: 2 });
@@ -80,6 +172,7 @@ function fmtPercent(n) {
 async function handleSession(session) {
   if (!session || !session.user) {
     currentUser = null;
+    ratePushState = null;
     showView("login");
     return;
   }
@@ -107,6 +200,7 @@ async function handleSession(session) {
 
   whoami.textContent = `Giriş yapan: ${currentUser.email} (rol: admin)`;
   showView("admin");
+  void prepareRatePush(currentUser.id);
   await loadAll();
 }
 
