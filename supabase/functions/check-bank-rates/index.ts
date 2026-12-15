@@ -18,7 +18,7 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { DOMParser, type Element } from "jsr:@b-fuze/deno-dom@0.1.48";
-import { parseStandardProduct, STANDARD_PRODUCTS, parseWelcomeProduct, WELCOME_PRODUCTS, welcomeProductName } from "./standard-rates.ts";
+import { DENIZ_KAPTAN_PRODUCT_NAME, DENIZ_KAPTAN_WELCOME_COLUMN, parseStandardProduct, STANDARD_PRODUCTS, parseWelcomeProduct, WELCOME_PRODUCTS, welcomeProductName } from "./standard-rates.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -2242,10 +2242,15 @@ function currentProposedData(b: BankRateRow): ProposalData {
 // checkable without guessing by row position. Static tier counts are bypassed
 // only for these known, explicitly identified source tables.
 export function planVerifiedSingleSplit(bankName: string, stored: BankRateRow[], parsed: ParsedBand[]) {
+  const deniz = bankName === welcomeProductName(DENIZ_KAPTAN_PRODUCT_NAME);
   const table = bankName === "Alternatifbank" ? ALTBANK_TABLE_NAME
-    : bankName === "ING Hoş geldin" || bankName === "ING ilk defa müşteri kampanyası" ? ING_TABLE_NAME : null;
+    : bankName === "ING Hoş geldin" || bankName === "ING ilk defa müşteri kampanyası" ? ING_TABLE_NAME
+    : deniz ? DENIZ_KAPTAN_PRODUCT_NAME : null;
   if (!table || stored.length < 5 || parsed.length < 5 || Math.abs(stored.length - parsed.length) > 1 ||
     !parsed.every((b) => b.source_table_name === table)) return null;
+  if (deniz && (!parsed.every((b) => b.selected_rate_column === DENIZ_KAPTAN_WELCOME_COLUMN &&
+      !b.gerekli_fon_bakiyesi && b.vadesiz_hesaplama_tipi === "sabit" && b.vadesiz_oran === null) ||
+    stored.some((b) => Number(b.gerekli_fon_bakiyesi ?? 0) !== 0))) return null;
   const cents = (value: number) => Math.round(Number(value) * 100);
   const before = [...stored].sort((a, b) => Number(a.alt_limit) - Number(b.alt_limit));
   const after = [...parsed].sort((a, b) => a.alt_limit - b.alt_limit);
@@ -2258,11 +2263,25 @@ export function planVerifiedSingleSplit(bankName: string, stored: BankRateRow[],
     cents(before.at(-1)!.ust_limit) !== cents(after.at(-1)!.ust_limit)) return null;
   const byAlt = new Map(before.map((b) => [cents(b.alt_limit), b]));
   const newAlts = new Set(after.map((b) => cents(b.alt_limit)));
-  const inserted = after.filter((b) => !byAlt.has(cents(b.alt_limit))).length;
-  const removed = before.filter((b) => !newAlts.has(cents(b.alt_limit))).length;
-  if (inserted + removed > 1) return null;
+  const inserted = after.filter((b) => !byAlt.has(cents(b.alt_limit)));
+  const removed = before.filter((b) => !newAlts.has(cents(b.alt_limit)));
+  if (inserted.length + removed.length > 1) return null;
+  if (deniz && inserted.length + removed.length === 1) {
+    // Kaptan'da aynı vadesiz tutar içinde net bakiye yeni bir faiz
+    // kademesine ulaşabilir. Yalnızca bu tür tek bölünme/birleşmeyi kabul et.
+    const [fine, coarse, edge] = inserted.length
+      ? [after, before, inserted[0]] as const
+      : [before, after, removed[0]] as const;
+    const i = fine.findIndex((b) => cents(b.alt_limit) === cents(edge.alt_limit));
+    const left = fine[i - 1], right = fine[i];
+    const whole = coarse.find((b) => left && cents(b.alt_limit) === cents(left.alt_limit));
+    if (!left || !right || !whole || cents(whole.ust_limit) !== cents(right.ust_limit) ||
+        cents(left.vadesizde_kalacak) !== cents(right.vadesizde_kalacak) ||
+        cents(whole.vadesizde_kalacak) !== cents(right.vadesizde_kalacak) ||
+        Number(left.yillik_brut_oran) === Number(right.yillik_brut_oran)) return null;
+  }
   return {
-    structural: inserted + removed === 1,
+    structural: inserted.length + removed.length === 1,
     target: after.map((band) => {
       const old = byAlt.get(cents(band.alt_limit));
       if (old && bandsEqual(bankRateAsParsed(old), band)) return currentProposedData(old);
@@ -2485,7 +2504,7 @@ async function processSource(
 
   const autoPublish = !dryRun && Deno.env.get("RATE_AUTO_PUBLISH") !== "false";
   const bandSetPlan = planBandSetChange(bankName, stored, parsed.bands);
-  const verifiedSplit = autoPublish ? planVerifiedSingleSplit(bankName, stored, parsed.bands) : null;
+  const verifiedSplit = autoPublish || dryRun ? planVerifiedSingleSplit(bankName, stored, parsed.bands) : null;
   const validationError = validateBands(
     parsed.bands,
     bandSetPlan?.target.length ?? verifiedSplit?.target.length ?? source.expected_tier_count,
@@ -2509,6 +2528,15 @@ async function processSource(
   }
 
   if (verifiedSplit?.structural) {
+    if (dryRun) {
+      const { error } = await supabase.from("rate_check_findings").insert({
+        run_id: runId, bank_source_id: source.id, bank_id: source.bank_id, finding_type: "rate_changed",
+        evidence_url: source.source_url, current_value: stored, observed_value: verifiedSplit.target,
+        detail: `(dry run) Tek bant sınırı farkı doğrulandı: ${stored.length} → ${verifiedSplit.target.length} bant. Oran yazılmadı.`,
+      });
+      if (error) throw error;
+      return { status: "ok", findingsCreated: 1 };
+    }
     return await publishCheckedSource(supabase, runId, source, stored, parsed, null, verifiedSplit.target, confirmFetch);
   }
   if (bandSetPlan?.operations.length && autoPublish) {

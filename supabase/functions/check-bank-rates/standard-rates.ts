@@ -126,7 +126,9 @@ function combine(reserves: Segment[], rates: Segment[], cap?: number): Segment[]
   return normalize(result);
 }
 
-const deniz: Config = { headers: ["TL Bakiye", "Vadesiz Bakiye", "Hoş Geldin Faiz Oran (İlk 90 Gün)", "Standart Faiz Oranı (91. gün ve sonrası)"], range: 0, reserve: 1, rate: 3 };
+export const DENIZ_KAPTAN_PRODUCT_NAME = "DenizBank Kaptan Hesap";
+export const DENIZ_KAPTAN_WELCOME_COLUMN = "Hoş Geldin Faiz Oranı (İlk 90 Gün)";
+const deniz: Config = { headers: ["TL Bakiye", "Vadesiz Bakiye", "Hoş Geldin Faiz Oran (İlk 90 Gün)|" + DENIZ_KAPTAN_WELCOME_COLUMN, "Standart Faiz Oranı (91. gün ve sonrası)"], range: 0, reserve: 1, rate: 3 };
 const on: Config = { headers: ["TL Bakiye", "Faiz İşletilmeyecek Bakiye|Vadesiz Bakiye", "Faiz Oranı", "ON Extra Faizi ile|ON Plus Faizi ile"], range: 0, reserve: 1, rate: 2, cutCurrency: true };
 const garanti: Config = { headers: ["Alt Limit", "Üst Limit", "Vadesizde Kalacak Bakiye", "Faiz Oranı"], range: 0, upper: 1, reserve: 2, rate: 3, form: "lower" };
 const anadolu: Config = { headers: ["Renkli Hesap Vadeli Tutar Aralığı", "Vadesiz Alt Limit Tutarı", "Şube Hoş Geldin Faiz Oranı", "Dijital Hoş Geldin Faiz Oranı", "Devam Faiz Oranı", "Görüntülü Görüşme / Şube Yeni Kazanım Faiz Oranı"], range: 0, reserve: 1, rate: 4, marker: "TL RENKLİ HESAP" };
@@ -308,7 +310,7 @@ function readIngWelcome(html:string):Segment[] {
 
 type WelcomeSpec = {name:string;url:string;days:number;column:string;note:string;marker?:string;read:(h:string)=>Segment[]};
 export const WELCOME_PRODUCTS: readonly WelcomeSpec[] = [
-  {name:"DenizBank Kaptan Hesap",url:STANDARD_PRODUCTS[0].url,days:90,column:"Hoş Geldin Faiz Oranı (İlk 90 Gün)",note:"Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir.",read:h=>{const t=matrix(h,{...deniz,rate:2});return combine(t,t);}},
+  {name:DENIZ_KAPTAN_PRODUCT_NAME,url:STANDARD_PRODUCTS[0].url,days:90,column:DENIZ_KAPTAN_WELCOME_COLUMN,note:"Kaptan Hesap açılışından itibaren. Faiz bandı vadesiz düşüldükten sonra seçilir.",read:h=>{const t=matrix(h,{...deniz,rate:2});return combine(t,t);}},
   {name:"Burgan Bank Güldüren Hesap",url:"https://www.burgan.com.tr/birikim-yonetimi/bireysel/birikimleriniz-icin/gulduren-hesap",days:90,column:"Hoş Geldin Faiz Oranı (İlk 90 Gün)",note:"Burgan Bank şube kanalı. ON Extra ek oranı değil.",read:h=>matrix(h,burganWelcome)},
   {name:"Fibabanka Kiraz Hesap",url:STANDARD_PRODUCTS[5].url,days:60,column:"Dijital Hoş Geldin Faiz Oranı",marker:"TL Kiraz Hesaplar için 60 Gün",note:"Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç.",read:h=>readFiba(h,3)},
   {name:"ING Turuncu Hesap",url:STANDARD_PRODUCTS[6].url,days:90,column:"ING Mobil’den Yeni Müşterilere Özel",marker:"koşulsuz olarak 90 gün",note:"ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok.",read:readIngWelcome},

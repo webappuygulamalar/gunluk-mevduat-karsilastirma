@@ -1,5 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { parseStandardProduct, STANDARD_PRODUCTS, parseWelcomeProduct, WELCOME_PRODUCTS, welcomeProductName } from "./standard-rates.ts";
+import { type BankRateRow, planVerifiedSingleSplit, publicationSignature, validateBands } from "./index.ts";
 
 const table = (headers: string[], rows: string[][]) =>
   `<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
@@ -28,6 +29,48 @@ Deno.test("Deniz: remain unavailable when net cannot match, select rate using af
   assertEquals(result.bands.map(b=>[b.alt_limit,b.ust_limit,b.vadesizde_kalacak,b.yillik_brut_oran]), [
     [20000,49999.99,10000,.20], [50000,69999.99,20000,.20], [70000,100000,20000,.30],
   ]);
+});
+
+Deno.test("Deniz Kaptan welcome: official TL table splits at net 1M, then merges if the rates converge", () => {
+  const name = welcomeProductName("DenizBank Kaptan Hesap");
+  const headers = ["TL Bakiye", "Vadesiz Bakiye", "Hoş Geldin Faiz Oran (İlk 90 Gün)*", "Standart Faiz Oranı (91. gün ve sonrası)*"];
+  const tiers = [
+    [10000, 99999, 10000], [100000, 249999, 20000], [250000, 499999, 40000],
+    [500000, 749999, 70000], [750000, 999999, 100000], [1000000, 1499999, 125000],
+    [1500000, 1999999, 150000], [2000000, 2999999, 200000], [3000000, 4999999, 300000],
+    [5000000, 7499999, 600000], [7500000, 9999999, 900000], [10000000, 14999999, 1250000],
+    [15000000, 20000000, 1750000],
+  ];
+  const fmt = (value: number) => value.toLocaleString("tr-TR");
+  const sample = (split: boolean) => table(headers, tiers.map(([lo, hi, reserve]) =>
+    [`${fmt(lo)} - ${fmt(hi)} TL`, `${fmt(reserve)} TL`, split && lo >= 1000000 ? "41.00%" : "42.00%", "38.00%"]));
+  const previous = parseWelcomeProduct(name, sample(false));
+  const parsed = parseWelcomeProduct(name, sample(true));
+  assert(previous.ok && parsed.ok);
+  const stored = (bands: typeof parsed.bands): BankRateRow[] => bands.map(b => ({
+    ...b, id: `deniz-${b.alt_limit}`, note: "", gerekli_fon_bakiyesi: null,
+  }));
+  assertEquals(previous.bands.length, 13);
+  assertEquals(parsed.bands.length, 14);
+  const plan = planVerifiedSingleSplit(name, stored(previous.bands), parsed.bands);
+  assert(plan?.structural);
+  assertEquals(validateBands(parsed.bands, plan.target.length, parsed.rawTierCount), null);
+  assertEquals(plan.target.filter(b => b.alt_limit === 1000000 || b.alt_limit === 1125000)
+    .map(b => [b.alt_limit, b.ust_limit, b.vadesizde_kalacak, b.yillik_brut_oran]), [
+    [1000000, 1124999.99, 125000, .42], [1125000, 1499999.99, 125000, .41],
+  ]);
+  assertEquals(new Set(plan.target.map(b => b.yillik_brut_oran)), new Set([.42, .41]));
+  assertEquals(planVerifiedSingleSplit(name, stored(parsed.bands), parsed.bands)?.structural, false);
+  assertEquals(planVerifiedSingleSplit(name, stored(parsed.bands), previous.bands)?.structural, true);
+  assertEquals(planVerifiedSingleSplit("DenizBank Kaptan Hesap", stored(previous.bands), parsed.bands), null);
+  assertEquals(planVerifiedSingleSplit(name, stored(previous.bands),
+    parsed.bands.map(b => ({ ...b, selected_rate_column: "Standart Faiz Oranı" }))), null);
+  assertEquals(planVerifiedSingleSplit(name, stored(previous.bands),
+    parsed.bands.map(b => b.alt_limit === 1125000 ? { ...b, vadesizde_kalacak: 126000 } : b)), null);
+  assertEquals(planVerifiedSingleSplit(name, stored(previous.bands),
+    parsed.bands.map(b => b.alt_limit === 1125000 ? { ...b, alt_limit: 1125000.01 } : b)), null);
+  assertEquals(publicationSignature(parseWelcomeProduct(name, sample(true))), publicationSignature(parsed));
+  assert(publicationSignature(previous) !== publicationSignature(parsed));
 });
 
 Deno.test("Ziraat: net bracket and cap are both independent of published gross bracket", () => {
