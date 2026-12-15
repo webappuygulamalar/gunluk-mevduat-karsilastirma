@@ -208,9 +208,17 @@ export function parseTomBank(html: string): ParseResult {
   if (!doc) return fail("HTML ayrıştırılamadı");
 
   const requiredHeaders = ["Getiri Oranı (%)", "Alt Limit", "Üst Limit", "Vadesiz Alt Limit"];
+  const groupedHeaders = [
+    "Getiri Oranı (%)", "Günlük Kazandıran Hesabındaki Tutar Aralığı", "Vadesiz Alt Limit", "Alt Limit", "Üst Limit",
+  ];
+  const extraHeaders = ["Stopaj Oranı", "Kâra Katılma Oranı"];
+  const acceptedHeaders = [requiredHeaders, groupedHeaders, [...requiredHeaders, ...extraHeaders], [
+    ...groupedHeaders.slice(0, 3), ...extraHeaders, ...groupedHeaders.slice(3),
+  ]];
   const candidates = Array.from(doc.querySelectorAll("table.limit-table")).filter((candidate) => {
     const headers = Array.from(candidate.querySelectorAll("thead th")).map((th) => normalizeTomHeader(textOf(th)));
-    return requiredHeaders.every((required) => headers.includes(required));
+    return acceptedHeaders.some((expected) =>
+      headers.length === expected.length && expected.every((required, i) => headers[i] === required));
   });
   if (candidates.length !== 1) {
     return fail(
@@ -220,6 +228,8 @@ export function parseTomBank(html: string): ParseResult {
     );
   }
   const table = candidates[0];
+  const columnCount = table.querySelectorAll("thead th").length -
+    (table.querySelectorAll("thead tr").length === 2 ? 1 : 0);
 
   const rows = Array.from(table.querySelectorAll("tbody tr"));
   if (rows.length === 0) return fail("tbody satırı bulunamadı");
@@ -227,7 +237,7 @@ export function parseTomBank(html: string): ParseResult {
   const bands: ParsedBand[] = [];
   for (const row of rows) {
     const cells = Array.from(row.querySelectorAll("td"));
-    if (cells.length < 4) return fail(`Beklenmeyen hücre sayısı: ${cells.length}`);
+    if (cells.length !== columnCount) return fail(`Beklenmeyen hücre sayısı: ${cells.length}`);
 
     const rateRaw = textOf(cells[0]);
     const altRaw = textOf(cells[1]);
@@ -675,6 +685,11 @@ export async function parseAkbankSerbestPlus(html: string): Promise<ParseResult>
   }
 
   rawTiers.sort((a, b) => a.alt - b.alt);
+  if (rawTiers.some((tier, i) => tier.alt > tier.ust ||
+      (i > 0 && (tier.alt <= rawTiers[i - 1].alt ||
+        ![0, 1, 100].includes(Math.round((tier.alt - rawTiers[i - 1].ust) * 100)))))) {
+    return fail("Akbank ham TL bantları boşluklu veya çakışıyor.");
+  }
   const rawTierCount = rawTiers.length;
 
   // Ardışık, aynı orana sahip bantları tek bantta birleştir (Akbank'ın
@@ -2238,6 +2253,96 @@ function currentProposedData(b: BankRateRow): ProposalData {
   return toProposedData(bankRateAsParsed(b), b.note, b.gerekli_fon_bakiyesi);
 }
 
+const CONTINUOUS_RATE_SOURCES = new Map<string, { url: string; table: string; column?: string }>([
+  ...STANDARD_PRODUCTS.map(({ name, url, column }) => [name, { url, table: name, column }] as const),
+  ...WELCOME_PRODUCTS.map(({ name, url, column }) => [welcomeProductName(name), { url, table: name, column }] as const),
+  [HADI_BANK_NAME, {
+    url: "https://tombank.com.tr/gunluk-kazandiran-hesap.html", table: TOM_SOURCE_TABLE_NAME,
+    column: "Getiri Oranı (%)",
+  }],
+  ["Akbank Serbest Plus Hesap", {
+    url: "https://www.akbank.com/mevduat-yatirim/mevduat/vadeli-mevduat-hesaplari/serbest-plus-hesap",
+    table: "GetYeniSerbestHesapFaizOranlari (resmi Akbank servisi)",
+  }],
+]);
+
+// Bütün aktif ürünlerde, zaten doğrulanabilen bir resmî tablo iç sınırları
+// değiştirirse satır sırasına güvenmeyiz. Önceki ve yeni kümeyi kuruş kuruş
+// kapsama ve vadesiz kuralı açısından eşleştiririz. Kaynak/koşul, dış limit,
+// fon veya vadesiz politikasında değişiklik varsa bu otomatik yol kapalıdır.
+export function planContinuousRateRepair(
+  bankName: string,
+  sourceUrl: string,
+  stored: BankRateRow[],
+  parsed: ParseResult,
+) {
+  const known = CONTINUOUS_RATE_SOURCES.get(bankName);
+  if (!known || sourceUrl !== known.url || !parsed.ok ||
+      !Number.isInteger(parsed.rawTierCount) || parsed.rawTierCount < 1 || parsed.rawTierCount > 80 ||
+      !stored.length || stored.length > 64 || !parsed.bands.length || parsed.bands.length > 64) return null;
+  if (parsed.bands.some((row) => row.source_table_name !== known.table ||
+      row.selected_rate_column !== known.column || !row.raw || !Object.keys(row.raw).length)) return null;
+
+  const akbank = bankName === "Akbank Serbest Plus Hesap";
+  // Akbank'ın resmi açık uç işareti JS'nin güvenli kuruş aralığını aşar.
+  // Yalnızca bilinen açık uç değeri, yalnızca son üst limitte bu eşdeğere çevrilir.
+  const AKBANK_OPEN_TOP = 999_999_999_999_999;
+  const cents = (n: number): number =>
+    akbank && Number(n) === AKBANK_OPEN_TOP ? 9_999_999_999 * 100 : Math.round(Number(n) * 100);
+  const exactCents = (n: number): boolean =>
+    Number.isSafeInteger(cents(n)) && Number(n) === cents(n) / 100 && Number(n) >= 0;
+  const complete = (bands: ParsedBand[]) => bands.every((b, index) =>
+    exactCents(b.alt_limit) &&
+    (exactCents(b.ust_limit) || (akbank && index === bands.length - 1 && Number(b.ust_limit) === AKBANK_OPEN_TOP)) &&
+    cents(b.alt_limit) <= cents(b.ust_limit) &&
+    (index === 0 || cents(b.alt_limit) - cents(bands[index - 1].ust_limit) === 1) &&
+    exactCents(b.vadesizde_kalacak) && Number(b.gerekli_fon_bakiyesi ?? 0) === 0 &&
+    (b.vadesiz_hesaplama_tipi === "sabit"
+      ? b.vadesiz_oran === null && cents(b.vadesizde_kalacak) <= cents(b.ust_limit)
+      : b.vadesiz_hesaplama_tipi === "yuzde" && typeof b.vadesiz_oran === "number" &&
+        Number.isFinite(b.vadesiz_oran) && b.vadesiz_oran >= 0 && b.vadesiz_oran < 100 &&
+        Number(b.vadesizde_kalacak) === 0));
+  const existing = [...stored].sort((a, b) => Number(a.alt_limit) - Number(b.alt_limit));
+  const before = existing.map((row) => ({
+    ...bankRateAsParsed(row), gerekli_fon_bakiyesi: row.gerekli_fon_bakiyesi ?? undefined,
+  }));
+  const after = [...parsed.bands].sort((a, b) => a.alt_limit - b.alt_limit);
+  if (!complete(before) || !complete(after) ||
+      cents(before[0].alt_limit) !== cents(after[0].alt_limit) ||
+      cents(before.at(-1)!.ust_limit) !== cents(after.at(-1)!.ust_limit) ||
+      validateBands(after, null, parsed.rawTierCount)) return null;
+
+  const oldByAlt = new Map(existing.map((b) => [cents(b.alt_limit), b]));
+  const newAlts = new Set(after.map((b) => cents(b.alt_limit)));
+  const boundariesChanged = after.filter((b) => !oldByAlt.has(cents(b.alt_limit))).length +
+    existing.filter((b) => !newAlts.has(cents(b.alt_limit))).length;
+  // Bir yayınla çok sayıda sınır kayıyorsa doğrulanmış ürün-özel yola
+  // bırak. Bu genel yol küçük, geri izlenebilir yapısal farklar içindir.
+  if (boundariesChanged < 1 || boundariesChanged > 6) return null;
+
+  // Örtüşen bütün aralıklarda vadesiz politikası aynı kalmalı.
+  let i = 0, j = 0;
+  while (i < before.length && j < after.length) {
+    const a = before[i], b = after[j];
+    if (a.vadesiz_hesaplama_tipi !== b.vadesiz_hesaplama_tipi ||
+        a.vadesiz_oran !== b.vadesiz_oran ||
+        cents(a.vadesizde_kalacak) !== cents(b.vadesizde_kalacak)) return null;
+    const aEnd = cents(a.ust_limit), bEnd = cents(b.ust_limit);
+    if (aEnd <= bEnd) i++;
+    if (bEnd <= aEnd) j++;
+  }
+  if (i !== before.length || j !== after.length) return null;
+
+  return {
+    structural: true,
+    target: after.map((band) => {
+      const old = oldByAlt.get(cents(band.alt_limit));
+      if (old && bandsEqual(bankRateAsParsed(old), band)) return currentProposedData(old);
+      return toProposedData(band, old?.note ?? "", old?.gerekli_fon_bakiyesi ?? null);
+    }),
+  };
+}
+
 // Exact coverage + a single inserted or removed boundary is independently
 // checkable without guessing by row position. Static tier counts are bypassed
 // only for these known, explicitly identified source tables.
@@ -2505,9 +2610,13 @@ async function processSource(
   const autoPublish = !dryRun && Deno.env.get("RATE_AUTO_PUBLISH") !== "false";
   const bandSetPlan = planBandSetChange(bankName, stored, parsed.bands);
   const verifiedSplit = autoPublish || dryRun ? planVerifiedSingleSplit(bankName, stored, parsed.bands) : null;
+  const sharedRepair = (autoPublish || dryRun) && !bandSetPlan?.operations.length && !verifiedSplit?.structural
+    ? planContinuousRateRepair(bankName, source.source_url, stored, parsed)
+    : null;
+  const structuralRepair = verifiedSplit?.structural ? verifiedSplit : sharedRepair;
   const validationError = validateBands(
     parsed.bands,
-    bandSetPlan?.target.length ?? verifiedSplit?.target.length ?? source.expected_tier_count,
+    structuralRepair ? null : bandSetPlan?.target.length ?? verifiedSplit?.target.length ?? source.expected_tier_count,
     parsed.rawTierCount,
   );
   if (validationError) {
@@ -2527,17 +2636,43 @@ async function processSource(
     return { status: "parse_error", findingsCreated: 1 };
   }
 
-  if (verifiedSplit?.structural) {
+  if (structuralRepair) {
     if (dryRun) {
       const { error } = await supabase.from("rate_check_findings").insert({
         run_id: runId, bank_source_id: source.id, bank_id: source.bank_id, finding_type: "rate_changed",
-        evidence_url: source.source_url, current_value: stored, observed_value: verifiedSplit.target,
-        detail: `(dry run) Tek bant sınırı farkı doğrulandı: ${stored.length} → ${verifiedSplit.target.length} bant. Oran yazılmadı.`,
+        evidence_url: source.source_url, current_value: stored, observed_value: structuralRepair.target,
+        detail: `(dry run) Bant yapısı farkı güvenle doğrulandı: ${stored.length} → ${structuralRepair.target.length} bant. Oran yazılmadı.`,
       });
       if (error) throw error;
       return { status: "ok", findingsCreated: 1 };
     }
-    return await publishCheckedSource(supabase, runId, source, stored, parsed, null, verifiedSplit.target, confirmFetch);
+    if (sharedRepair) {
+      const currentByAlt = new Map(stored.map((b) => [Number(b.alt_limit), b]));
+      const fingerprints = new Set((await Promise.all(parsed.bands.map(async (b) => {
+        const old = currentByAlt.get(b.alt_limit);
+        return old && !bandsEqual(bankRateAsParsed(old), b) ? await computeFingerprint(old.id, b) : null;
+      }))).filter((v): v is string => v !== null));
+      const [manual, accepted] = await Promise.all([
+        supabase.from("rate_change_requests").select("id").eq("bank_id", source.bank_id)
+          .eq("status", "pending").neq("source", "automation").limit(1),
+        supabase.from("accepted_rate_differences").select("fingerprint").eq("bank_id", source.bank_id),
+      ]);
+      const reason = manual.error || accepted.error ? "Bekleyen editör kararı veya kabul edilmiş fark denetlenemedi."
+        : manual.data?.length ? "Bekleyen bir editör talebi var; otomatik bant değişikliği uygulanmadı."
+        : accepted.data?.some((row) => fingerprints.has(row.fingerprint))
+        ? "Kaynağın yeni bant kümesi kabul edilmiş bir fark içeriyor; otomatik bant değişikliği uygulanmadı."
+        : null;
+      if (reason) {
+        await supabase.from("rate_check_findings").insert({
+          run_id: runId, bank_source_id: source.id, bank_id: source.bank_id, finding_type: "manual_required",
+          evidence_url: source.source_url, detail: reason,
+        });
+        await supabase.from("bank_sources").update({ last_checked_at: new Date().toISOString(), last_check_status: "manual_required" })
+          .eq("id", source.id);
+        return { status: "manual_required", findingsCreated: 1 };
+      }
+    }
+    return await publishCheckedSource(supabase, runId, source, stored, parsed, null, structuralRepair.target, confirmFetch);
   }
   if (bandSetPlan?.operations.length && autoPublish) {
     return await publishCheckedSource(supabase, runId, source, stored, parsed, null, bandSetPlan.target, confirmFetch);

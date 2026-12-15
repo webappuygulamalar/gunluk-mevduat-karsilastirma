@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { parseStandardProduct, STANDARD_PRODUCTS, parseWelcomeProduct, WELCOME_PRODUCTS, welcomeProductName } from "./standard-rates.ts";
-import { type BankRateRow, planVerifiedSingleSplit, publicationSignature, validateBands } from "./index.ts";
+import { type BankRateRow, planContinuousRateRepair, planVerifiedSingleSplit, publicationSignature, validateBands } from "./index.ts";
 
 const table = (headers: string[], rows: string[][]) =>
   `<table><thead><tr>${headers.map(h => `<th>${h}</th>`).join("")}</tr></thead><tbody>` +
@@ -83,6 +83,57 @@ Deno.test("Ziraat: net bracket and cap are both independent of published gross b
     [50000,64999.99,.2], [65000,99999.99,.3], [100000,9999999999,.3],
   ]);
   assert(!parseStandardProduct(name,html.replace("maksimum tutar 100.000.000", "maksimum tutar 90.000.000")).ok);
+});
+
+Deno.test("Shared repair: move or split internal thresholds on independently registered source tables", () => {
+  const products = [
+    ...STANDARD_PRODUCTS.map(spec => ({ ...spec, key: spec.name })),
+    ...WELCOME_PRODUCTS.map(spec => ({ ...spec, key: welcomeProductName(spec.name) })),
+    {
+      key: "Hadi Katılım Bankası", name: "Günlük Kazandıran Hesap Limitler ve Kâra Katılma Oranları",
+      url: "https://tombank.com.tr/gunluk-kazandiran-hesap.html", column: "Getiri Oranı (%)",
+    },
+    {
+      key: "Akbank Serbest Plus Hesap", name: "GetYeniSerbestHesapFaizOranlari (resmi Akbank servisi)",
+      url: "https://www.akbank.com/mevduat-yatirim/mevduat/vadeli-mevduat-hesaplari/serbest-plus-hesap", column: undefined,
+    },
+  ];
+  for (const spec of products) {
+    const old: BankRateRow[] = [
+      { id: "a", alt_limit: 10000, ust_limit: 49999.99, vadesizde_kalacak: 5000, yillik_brut_oran: .40, note: "koru",
+        vadesiz_hesaplama_tipi: "sabit", vadesiz_oran: null, gerekli_fon_bakiyesi: null },
+      { id: "b", alt_limit: 50000, ust_limit: 100000, vadesizde_kalacak: 5000, yillik_brut_oran: .40, note: "",
+        vadesiz_hesaplama_tipi: "sabit", vadesiz_oran: null, gerekli_fon_bakiyesi: null },
+    ];
+    const annotate = { source_table_name: spec.name, selected_rate_column: spec.column, raw: { evidence: "fixture" } };
+    const before = old.map(b => ({ ...b, gerekli_fon_bakiyesi: undefined, ...annotate }));
+    const observed = {
+      ok: true, rawTierCount: 3, bands: [
+        { ...before[0], ust_limit: 59999.99 },
+        { ...before[1], alt_limit: 60000, ust_limit: 84999.99, yillik_brut_oran: .41 },
+        { ...before[1], alt_limit: 85000, yillik_brut_oran: .41 },
+      ],
+    };
+    const plan = planContinuousRateRepair(spec.key, spec.url, old, observed);
+    assert(plan?.structural, spec.key);
+    assertEquals(plan.target.map(b => b.alt_limit), [10000, 60000, 85000], spec.key);
+    assertEquals(plan.target.map(b => b.yillik_brut_oran), [.40, .41, .41], spec.key);
+    assertEquals(plan.target[0].note, "koru", spec.key);
+    assertEquals(planContinuousRateRepair(spec.key, spec.url, old, { ok: true, rawTierCount: 2, bands: before }), null);
+    assertEquals(planContinuousRateRepair(spec.key, "https://example.org/rates", old, observed), null);
+    for (const mutation of [
+      { source_table_name: "Başka ürün" }, { selected_rate_column: "Ek oran" },
+      { raw: undefined }, { alt_limit: 60000.01 }, { alt_limit: 59999.99 },
+      { vadesizde_kalacak: 6000 }, { gerekli_fon_bakiyesi: 1 }, { yillik_brut_oran: 2 },
+    ]) {
+      assertEquals(planContinuousRateRepair(spec.key, spec.url, old, {
+        ...observed, bands: [observed.bands[0], { ...observed.bands[1], ...mutation }, observed.bands[2]],
+      }), null, spec.key + JSON.stringify(mutation));
+    }
+    assertEquals(planContinuousRateRepair(spec.key, spec.url, old, {
+      ...observed, bands: [...observed.bands.slice(0, 2), { ...observed.bands[2], ust_limit: 200000 }],
+    }), null);
+  }
 });
 
 Deno.test("Registry excludes products without unrestricted verified rates", () => {
