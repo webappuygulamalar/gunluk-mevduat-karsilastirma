@@ -156,3 +156,20 @@ Deno.test("Welcome registry admits only the authorised match, not an ongoing or 
   assert(!parseWelcomeProduct(name,table(h,rows)).ok);
   assert(!parseWelcomeProduct(name,html.replace("ilk 90 gün","ilk 30 gün")).ok);
 });
+
+Deno.test("Burgan welcome accepts duplicated TL tables only when all TL rows match", () => {
+  const name = welcomeProductName("Burgan Bank Güldüren Hesap");
+  const headers = ["TL Bakiye", "Vadesiz Bakiye", "Hoş Geldin Faiz Oranı (ilk 90 gün)", "Standart Faiz Oranı (91. gün ve sonrası)"];
+  const tl = [["10.500–49.999 TL", "10.000 TL", "%43", "%37"], ["50.000–99.999 TL", "12.500 TL", "%43", "%37"]];
+  const usd = ["USD Bakiye", ...headers.slice(1)];
+  const original = table(headers, [...tl, usd, ["750–49.999 USD", "500 USD", "%3", "%1"]]);
+  const duplicate = table(headers, [...tl, usd, ["1.250–9.999 USD", "1.000 USD", "%3", "%1"]]);
+  const result = parseWelcomeProduct(name, original + "<p>21.12.2026 itibariyle geçerli olacak</p>" + duplicate);
+  assert(result.ok);
+  assertEquals(result.bands.map(b => [b.alt_limit, b.ust_limit, b.yillik_brut_oran]), [[10500, 49999.99, .43], [50000, 99999, .43]]);
+  for (const conflict of [
+    duplicate.replace("%43", "%42"), duplicate.replace("%37", "%36"),
+    duplicate.replace("12.500 TL", "13.000 TL"), duplicate.replace("99.999 TL", "99.998 TL"),
+    table(headers, [tl[0]]), table(headers, []),
+  ]) assert(!parseWelcomeProduct(name, original + conflict).ok);
+});

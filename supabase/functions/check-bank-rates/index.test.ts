@@ -21,13 +21,74 @@ import {
   parseTRPercent,
   parseTRMoney,
   markerSearchText,
+  fetchSourcePage,
   type BankRateRow,
 } from "./index.ts";
+import { parseWelcomeProduct, SEKER_WELCOME_URL, welcomeProductName } from "./standard-rates.ts";
 
 const FIX = new URL("./fixtures/", import.meta.url);
 async function readFixture(name: string): Promise<string> {
   return await Deno.readTextFile(new URL(name, FIX));
 }
+
+const sekerFallback = SEKER_WELCOME_URL.replace("//www.", "//cdn.");
+
+Deno.test("Şekerbank timeout recovery keeps enough time for the exact official fallback and fresh read", async () => {
+  let now = 0;
+  const urls: string[] = [];
+  const requests = {
+    now: () => now,
+    sleep: (ms: number) => { now += ms; return Promise.resolve(); },
+    request: ((url: URL, init: RequestInit) => {
+      urls.push(url.href);
+      assertEquals(new Headers(init.headers).get("Cache-Control"), "no-cache");
+      assertEquals(init.redirect, "manual");
+      if (url.href === SEKER_WELCOME_URL) {
+        now += 15000;
+        return Promise.reject(new TypeError("timeout"));
+      }
+      assert(now < 24000);
+      return Promise.resolve(new Response(`<p>32 gün boyunca avantajlı tanışma faiz oranından</p><table><tr>
+        <th>TL Tutarı</th><th>Bireysel Kar Merkezi Avantajlı Faiz Oranı</th>
+        <th>Bireysel Kar Merkezi Dışındaki Hesaplar için Avantajlı Faiz Oranı</th>
+        <th>Standart Faiz Oranı</th><th>Tüzel Standart Faiz Oranı</th><th>Faiz İşletilmeyecek Bakiye</th></tr>
+        <tr><td>5.000-49.999</td><td>%42,50</td><td>%39,50</td><td>%37,50</td><td>%32,50</td><td>5.000 TL</td></tr></table>`));
+    }) as typeof fetch,
+  };
+  const result = await fetchSourcePage(SEKER_WELCOME_URL, true, requests);
+  assertEquals(urls, [SEKER_WELCOME_URL, sekerFallback]);
+  assert(result.ok);
+  const name = welcomeProductName("Şekerbank Gece Gündüz Hesabı");
+  const parsed = parseWelcomeProduct(name, result.html);
+  assert(parsed.ok);
+  assertEquals(parsed.bands.map(b => b.yillik_brut_oran), [.425]);
+  assert(!parseWelcomeProduct(name, result.html.replace("32 gün", "60 gün")).ok);
+  assert(!parseWelcomeProduct(name, result.html.replace("Bireysel Kar Merkezi Avantajlı", "Ek Ürün Avantajlı")).ok);
+});
+
+Deno.test("Şekerbank fallback is limited to the product, respects throttling, and rejects external redirects", async () => {
+  for (const [url, status, location, expected, ok] of [
+    [SEKER_WELCOME_URL, 200, null, [SEKER_WELCOME_URL], true],
+    [SEKER_WELCOME_URL, 429, null, [SEKER_WELCOME_URL, SEKER_WELCOME_URL], true],
+    [SEKER_WELCOME_URL, 504, "https://unrelated.invalid/rates", [SEKER_WELCOME_URL, sekerFallback], false],
+    [SEKER_WELCOME_URL, 504, sekerFallback + "?other=1", [SEKER_WELCOME_URL, sekerFallback], false],
+    [SEKER_WELCOME_URL + "/faiz-oranlari", 504, null, [SEKER_WELCOME_URL + "/faiz-oranlari", SEKER_WELCOME_URL + "/faiz-oranlari"], true],
+    [SEKER_WELCOME_URL, 403, null, [SEKER_WELCOME_URL], false],
+  ] as const) {
+    const urls: string[] = [];
+    const result = await fetchSourcePage(url, false, {
+      now: () => 0,
+      sleep: () => Promise.resolve(),
+      request: ((address: URL) => {
+        urls.push(address.href);
+        return Promise.resolve(urls.length === 1 ? new Response(null, { status })
+          : location ? new Response(null, { status: 302, headers: { location } }) : new Response("ok"));
+      }) as typeof fetch,
+    });
+    assertEquals(urls, [...expected]);
+    assertEquals(result.ok, ok);
+  }
+});
 
 function stubRate(overrides: Partial<BankRateRow> & { alt_limit: number; ust_limit: number; vadesizde_kalacak: number }): BankRateRow {
   return {

@@ -18,7 +18,7 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { DOMParser, type Element } from "jsr:@b-fuze/deno-dom@0.1.48";
-import { DENIZ_KAPTAN_PRODUCT_NAME, DENIZ_KAPTAN_WELCOME_COLUMN, parseStandardProduct, STANDARD_PRODUCTS, parseWelcomeProduct, WELCOME_PRODUCTS, welcomeProductName } from "./standard-rates.ts";
+import { DENIZ_KAPTAN_PRODUCT_NAME, DENIZ_KAPTAN_WELCOME_COLUMN, parseStandardProduct, SEKER_WELCOME_URL, STANDARD_PRODUCTS, parseWelcomeProduct, WELCOME_PRODUCTS, welcomeProductName } from "./standard-rates.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -1966,6 +1966,7 @@ export function matchStoredBands(bankName: string, stored: BankRateRow[], parsed
 type SourceRead = { ok: true; html: string } | { ok: false; error: string };
 type SourceReadAttempt = SourceRead | { ok: false; error: string; transient: boolean; retryAfterMs?: number; status?: number };
 const FIBABANKA_KIRAZ_URL = "https://www.fibabanka.com.tr/mevduat/kiraz-hesap-hos-geldin-faizi";
+const SEKER_WELCOME_FALLBACK = new URL(SEKER_WELCOME_URL.replace("//www.", "//cdn."));
 const SOURCE_RETRY_DELAYS_MS = [400, 1200];
 const SOURCE_READ_BUDGET_MS = 24_000;
 const SOURCE_REDIRECTS = new Set([301, 302, 303, 307, 308]);
@@ -1986,7 +1987,9 @@ export async function fetchSourcePage(
     return { ok: false, error: "Geçersiz resmî kaynak adresi." };
   }
   const host = (u: URL) => u.hostname.replace(/^www\./, "");
-  const allowed = (u: URL) => u.protocol === "https:" && !u.port && !u.username && !u.password && host(u) === host(original);
+  const isSekerWelcome = original.href === SEKER_WELCOME_URL;
+  const allowed = (u: URL) => u.protocol === "https:" && !u.port && !u.username && !u.password &&
+    (host(u) === host(original) || (isSekerWelcome && u.href === SEKER_WELCOME_FALLBACK.href));
   if (!allowed(original)) return { ok: false, error: "Resmî kaynak güvenli bir HTTPS adresi değil." };
 
   const deadline = dependencies.now() + SOURCE_READ_BUDGET_MS;
@@ -2057,6 +2060,13 @@ export async function fetchSourcePage(
     // Sunucu uzun bekleme istiyorsa onu zorlamadan sonraki cron'a bırak.
     if (waitMs > 5000 || dependencies.now() + waitMs >= deadline) break;
     await dependencies.sleep(waitMs);
+    // Aynı ürünü barındıran tek doğrulanmış yedek URL. Ana isteğin zaman
+    // aşımından sonra kalan süreyi aynı sunucuda tüketme. 429/425 gibi
+    // erişim sınırlamalarında ise başka sunucuya geçmeden normal retry uygula.
+    if (isSekerWelcome && start === original &&
+        (result.status === undefined || [408, 500, 502, 503, 504].includes(result.status))) {
+      start = SEKER_WELCOME_FALLBACK;
+    }
   }
   return { ok: false, error: `${last.error}${attempts > 1 ? ` (${attempts} deneme)` : ""}` };
 }

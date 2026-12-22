@@ -45,7 +45,7 @@ function tableRows(html: string): { table: Element; rows: string[][] }[] {
 type Config = {
   headers: string[]; range: number; upper?: number; reserve: number; rate: number;
   form?: "upper" | "lower" | "shared"; marker?: string; cutCurrency?: boolean;
-  currencyColumn?: number; exactYapiKrediTypo?: boolean;
+  currencyColumn?: number; exactYapiKrediTypo?: boolean; allowIdenticalTables?: boolean;
 };
 
 function cells(html: string, cfg: Config): string[][] {
@@ -62,8 +62,20 @@ function cells(html: string, cfg: Config): string[][] {
       ));
     }
   }
-  if (matches.length !== 1 || !matches[0].length || matches[0].some(r => r.length !== cfg.headers.length)) {
+  if (!matches.length || matches.some(table => !table.length || table.some(r => r.length !== cfg.headers.length))) {
     fail("Kesin standart TL tablosu bulunamadı veya birden fazla eşleşme var.");
+  }
+  if (matches.length > 1) {
+    if (!cfg.allowIdenticalTables) fail("Kesin standart TL tablosu bulunamadı veya birden fazla eşleşme var.");
+    // Burgan eski ve yürürlük tarihli TL tablolarını aynı anda yayımlayabiliyor.
+    // Yalnızca bütün hücreleri aynıysa tek tablo say; farklı bant, vadesiz bakiye
+    // veya oran varsa tablo sırasından ya da kısmi eşleşmeden seçim yapma.
+    const signature = (table: string[][]) => JSON.stringify(table.map(r => r.map(s =>
+      s.normalize("NFC").replace(/\s+/g, " ").trim())));
+    const first = signature(matches[0]);
+    if (matches.slice(1).some(table => signature(table) !== first)) {
+      fail("Burgan Güldüren Hesap: resmî TL tabloları farklı; geçerli tanışma tablosu güvenle seçilemedi.");
+    }
   }
   return matches[0];
 }
@@ -247,7 +259,8 @@ export function parseStandardProduct(name: string, html: string): ParseResult {
   }
 }
 
-const burganWelcome: Config = {headers: ["TL Bakiye", "Vadesiz Bakiye", "Hoş Geldin Faiz Oranı (ilk 90 gün)", "Standart Faiz Oranı (91. gün ve sonrası)"], range:0,reserve:1,rate:2,cutCurrency:true};
+const burganWelcome: Config = {headers: ["TL Bakiye", "Vadesiz Bakiye", "Hoş Geldin Faiz Oranı (ilk 90 gün)", "Standart Faiz Oranı (91. gün ve sonrası)"], range:0,reserve:1,rate:2,cutCurrency:true,allowIdenticalTables:true};
+export const SEKER_WELCOME_URL = "https://www.sekerbank.com.tr/mevduat-ve-yatirim-urunleri/mevduat-urunleri/vadeli-mevduat/gece-gunduz-hesabi";
 const sekerWelcome: Config = {headers: ["TL Tutarı","Bireysel Kar Merkezi Avantajlı Faiz Oranı","Bireysel Kar Merkezi Dışındaki Hesaplar için Avantajlı Faiz Oranı","Standart Faiz Oranı","Tüzel Standart Faiz Oranı","Faiz İşletilmeyecek Bakiye"],range:0,reserve:5,rate:1};
 
 function readQnbWelcome(html: string): Segment[] {
@@ -321,7 +334,7 @@ export const WELCOME_PRODUCTS: readonly WelcomeSpec[] = [
   {name:"HSBC Modern Hesap",url:STANDARD_PRODUCTS[11].url,days:45,column:"Hoş Geldin Faiz Oranı",note:"İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç.",read:h=>readHsbc(h,2)},
   {name:"QNB Kazandıran Günlük Hesap",url:"https://www.qnb.com.tr/kazandiran-gunluk-hesap",days:45,column:"Faiz Oranı (Genel 1-45 Gün)",note:"Yalnızca açıkça doğrulanan 10 milyon TL altı genel tanışma bandı. QNB Plus ve Kazananlar Kulübü hariç.",read:readQnbWelcome},
   {name:"VakıfBank ARI Hesabı",url:"https://www.vakifbank.com.tr/tr/bireysel/hesaplar/vadeli-hesaplar/ari-hesabi",days:30,column:"Tanışma Faiz Oranı",note:"İlk tanışma dönemi. 25 milyon TL üzeri oran ve temdit faizi hariç.",read:readVakifWelcome},
-  {name:"Şekerbank Gece Gündüz Hesabı",url:"https://www.sekerbank.com.tr/mevduat-ve-yatirim-urunleri/mevduat-urunleri/vadeli-mevduat/gece-gunduz-hesabi",days:32,column:"Bireysel Kar Merkezi Avantajlı Faiz Oranı",marker:"32 gün boyunca avantajlı tanışma faiz oranından",note:"İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç.",read:h=>matrix(h,sekerWelcome)},
+  {name:"Şekerbank Gece Gündüz Hesabı",url:SEKER_WELCOME_URL,days:32,column:"Bireysel Kar Merkezi Avantajlı Faiz Oranı",marker:"32 gün boyunca avantajlı tanışma faiz oranından",note:"İlk defa açan bireysel müşteriler. Ticari oran ve ek ürün avantajı hariç.",read:h=>matrix(h,sekerWelcome)},
 ];
 
 export const welcomeProductName=(display:string)=>display+" — Tanışma";
