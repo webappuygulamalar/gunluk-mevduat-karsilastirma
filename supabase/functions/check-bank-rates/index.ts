@@ -18,7 +18,8 @@
 
 import { createClient, type SupabaseClient } from "npm:@supabase/supabase-js@2";
 import { DOMParser, type Element } from "jsr:@b-fuze/deno-dom@0.1.48";
-import { DENIZ_KAPTAN_PRODUCT_NAME, DENIZ_KAPTAN_WELCOME_COLUMN, parseStandardProduct, SEKER_WELCOME_URL, STANDARD_PRODUCTS, parseWelcomeProduct, WELCOME_PRODUCTS, welcomeProductName } from "./standard-rates.ts";
+import { DENIZ_KAPTAN_PRODUCT_NAME, DENIZ_KAPTAN_WELCOME_COLUMN, parseStandardProduct, STANDARD_PRODUCTS, parseWelcomeProduct, WELCOME_PRODUCTS, welcomeProductName } from "./standard-rates.ts";
+import { officialRecoveryRoute, parseWithTableRecovery } from "./source-recovery.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_ROLE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
@@ -1963,10 +1964,10 @@ export function matchStoredBands(bankName: string, stored: BankRateRow[], parsed
   };
 }
 
-type SourceRead = { ok: true; html: string } | { ok: false; error: string };
-type SourceReadAttempt = SourceRead | { ok: false; error: string; transient: boolean; retryAfterMs?: number; status?: number };
-const FIBABANKA_KIRAZ_URL = "https://www.fibabanka.com.tr/mevduat/kiraz-hesap-hos-geldin-faizi";
-const SEKER_WELCOME_FALLBACK = new URL(SEKER_WELCOME_URL.replace("//www.", "//cdn."));
+type SourceObservation = { resolvedUrl: string; attempts: number; recoveryRoute: boolean };
+type SourceRead = { ok: true; html: string; observation: SourceObservation } | { ok: false; error: string };
+type SourceReadAttempt = { ok: true; html: string; resolvedUrl: string } |
+  { ok: false; error: string; transient: boolean; retryAfterMs?: number; status?: number };
 const SOURCE_RETRY_DELAYS_MS = [400, 1200];
 const SOURCE_READ_BUDGET_MS = 24_000;
 const SOURCE_REDIRECTS = new Set([301, 302, 303, 307, 308]);
@@ -1987,9 +1988,9 @@ export async function fetchSourcePage(
     return { ok: false, error: "Geçersiz resmî kaynak adresi." };
   }
   const host = (u: URL) => u.hostname.replace(/^www\./, "");
-  const isSekerWelcome = original.href === SEKER_WELCOME_URL;
+  const route = officialRecoveryRoute(original);
   const allowed = (u: URL) => u.protocol === "https:" && !u.port && !u.username && !u.password &&
-    (host(u) === host(original) || (isSekerWelcome && u.href === SEKER_WELCOME_FALLBACK.href));
+    (host(u) === host(original) || u.href === route?.fallback);
   if (!allowed(original)) return { ok: false, error: "Resmî kaynak güvenli bir HTTPS adresi değil." };
 
   const deadline = dependencies.now() + SOURCE_READ_BUDGET_MS;
@@ -2029,7 +2030,7 @@ export async function fetchSourcePage(
             retryAfterMs: Number.isFinite(retryAfterMs) ? retryAfterMs : undefined,
           };
         }
-        return { ok: true, html: await res.text() };
+        return { ok: true, html: await res.text(), resolvedUrl: address.href };
       }
     } catch (err) {
       if (err instanceof TypeError || signal.aborted) {
@@ -2041,18 +2042,24 @@ export async function fetchSourcePage(
   };
 
   let start = original;
-  let last: SourceReadAttempt = { ok: false, error: "Kaynak okunamadı." };
+  let last: SourceReadAttempt = { ok: false, error: "Kaynak okunamadı.", transient: false };
   let attempts = 0;
   for (let attempt = 0; attempt <= SOURCE_RETRY_DELAYS_MS.length; attempt++) {
     const result = await readOnce(start);
     attempts++;
-    if (result.ok) return result;
+    if (result.ok) return { ok: true, html: result.html, observation: {
+      resolvedUrl: result.resolvedUrl, attempts, recoveryRoute: start !== original || result.resolvedUrl === route?.fallback,
+    } };
     last = result;
-    if (!("transient" in result) || attempt >= SOURCE_RETRY_DELAYS_MS.length) break;
-    // Yalnızca bankanın bizzat yayımladığı doğrulanmış geçiş adresi.
-    if ((result.status === 404 || result.status === 410) &&
-        host(start) === "fibabanka.com.tr" && start.pathname === "/mevduat/kiraz-hesap") {
-      start = new URL(FIBABANKA_KIRAZ_URL);
+    if (attempt >= SOURCE_RETRY_DELAYS_MS.length) break;
+    // Kalıcı taşınmalar ve geçici erişim sorunları için aynı, sabit adres
+    // politikası geçerli. Erişim reddi/429 bir yedek adrese geçiş nedeni değil.
+    const recovery = start === original && route &&
+      (result.status !== undefined ? route.failures.includes(result.status) :
+        result.transient && route.failures.includes("network")) ? route : undefined;
+    if (result.status === 404 || result.status === 410) {
+      if (!recovery || dependencies.now() >= deadline) break;
+      start = new URL(recovery.fallback);
       continue;
     }
     if (!result.transient) break;
@@ -2060,13 +2067,7 @@ export async function fetchSourcePage(
     // Sunucu uzun bekleme istiyorsa onu zorlamadan sonraki cron'a bırak.
     if (waitMs > 5000 || dependencies.now() + waitMs >= deadline) break;
     await dependencies.sleep(waitMs);
-    // Aynı ürünü barındıran tek doğrulanmış yedek URL. Ana isteğin zaman
-    // aşımından sonra kalan süreyi aynı sunucuda tüketme. 429/425 gibi
-    // erişim sınırlamalarında ise başka sunucuya geçmeden normal retry uygula.
-    if (isSekerWelcome && start === original &&
-        (result.status === undefined || [408, 500, 502, 503, 504].includes(result.status))) {
-      start = SEKER_WELCOME_FALLBACK;
-    }
+    if (recovery) start = new URL(recovery.fallback);
   }
   return { ok: false, error: `${last.error}${attempts > 1 ? ` (${attempts} deneme)` : ""}` };
 }
@@ -2412,6 +2413,7 @@ export function publicationSignature(parsed: ParseResult): string {
     bands: [...parsed.bands].sort((a, b) => a.alt_limit - b.alt_limit).map((b) => ({
       data: toProposedData(b, "", b.gerekli_fon_bakiyesi ?? null),
       column: b.selected_rate_column ?? null,
+      condition: b.selected_rate_condition ?? null,
       table: b.source_table_name ?? null,
       effective: b.raw?.["Tablo yürürlük tarihi"] ?? null,
     })),
@@ -2426,6 +2428,7 @@ async function publishCheckedSource(
   parsed: ParseResult,
   matching: BandMatchResult | null,
   verifiedTarget: ProposalData[] | null,
+  firstRead: SourceObservation,
   confirmFetch: () => Promise<FetchedSource>,
 ): Promise<SourceCheckSummary> {
   const failPublication = async (detail: string): Promise<SourceCheckSummary> => {
@@ -2459,17 +2462,24 @@ async function publishCheckedSource(
   }
   const changes = canonicalJson(target) !== canonicalJson(current);
   const signature = publicationSignature(parsed);
+  let secondRead: SourceObservation | undefined;
   if (changes) {
     const confirmation = await confirmFetch();
     if (!confirmation.ok) return await failPublication("İkinci resmî okuma başarısız; son doğru veri korundu.");
     if (source.page_marker_text && !markerSearchText(confirmation.html).includes(source.page_marker_text)) {
       return await failPublication("İkinci resmî okumada kaynak işareti bulunamadı; son doğru veri korundu.");
     }
-    const confirmed = await PARSERS[source.banks?.name ?? source.bank_id](confirmation.html, stored);
+    const { parsed: confirmed } = await parseWithTableRecovery(confirmation.html, (html) =>
+      PARSERS[source.banks?.name ?? source.bank_id](html, stored));
     if (!confirmed.ok || publicationSignature(confirmed) !== signature) {
       return await failPublication("İki resmî okumadaki oranlar/bantlar eşleşmedi; son doğru veri korundu.");
     }
+    secondRead = confirmation.observation;
   }
+  const observationEvidence = ({ resolvedUrl, ...rest }: SourceObservation) => {
+    const url = new URL(resolvedUrl);
+    return { ...rest, url: url.origin + url.pathname };
+  };
   const digest = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(signature))))
     .map((b) => b.toString(16).padStart(2, "0")).join("");
   const { data, error } = await supabase.rpc("publish_verified_bank_rates", {
@@ -2480,6 +2490,7 @@ async function publishCheckedSource(
     p_evidence: {
       source_url: source.source_url,
       observations: changes ? 2 : 1,
+      reads: [observationEvidence(firstRead), ...(secondRead ? [observationEvidence(secondRead)] : [])],
       normalized_digest: digest,
       bands: parsed.bands.map((b) => ({ alt: b.alt_limit, column: b.selected_rate_column, table: b.source_table_name, raw: b.raw })),
     },
@@ -2505,6 +2516,7 @@ async function processSource(
   // erken döner).
   fetched: FetchedSource,
   confirmFetch: () => Promise<FetchedSource>,
+  onTableRecovery: (copies: number) => void,
 ): Promise<SourceCheckSummary> {
   const bankName = source.banks?.name ?? source.bank_id;
 
@@ -2600,7 +2612,8 @@ async function processSource(
 
   const stored = (storedRates ?? []) as BankRateRow[];
 
-  const parsed = await parser(fetched.html, stored);
+  const { parsed, tableCopiesRemoved } = await parseWithTableRecovery(fetched.html, (html) => parser(html, stored));
+  if (tableCopiesRemoved) onTableRecovery(tableCopiesRemoved);
   if (!parsed.ok) {
     await supabase.from("rate_check_findings").insert({
       run_id: runId,
@@ -2682,10 +2695,10 @@ async function processSource(
         return { status: "manual_required", findingsCreated: 1 };
       }
     }
-    return await publishCheckedSource(supabase, runId, source, stored, parsed, null, structuralRepair.target, confirmFetch);
+    return await publishCheckedSource(supabase, runId, source, stored, parsed, null, structuralRepair.target, fetched.observation, confirmFetch);
   }
   if (bandSetPlan?.operations.length && autoPublish) {
-    return await publishCheckedSource(supabase, runId, source, stored, parsed, null, bandSetPlan.target, confirmFetch);
+    return await publishCheckedSource(supabase, runId, source, stored, parsed, null, bandSetPlan.target, fetched.observation, confirmFetch);
   }
   if (bandSetPlan?.operations.length) {
     const error = await recordBandSetChange(supabase, runId, source, stored, bandSetPlan, dryRun);
@@ -2724,7 +2737,7 @@ async function processSource(
 
   const matchedPairs = matching.pairs;
   if (autoPublish) {
-    return await publishCheckedSource(supabase, runId, source, stored, parsed, matching, null, confirmFetch);
+    return await publishCheckedSource(supabase, runId, source, stored, parsed, matching, null, fetched.observation, confirmFetch);
   }
 
   let anyNewChange = false; // gerçekten yeni, kabul edilmemiş bir fark var mı
@@ -3177,7 +3190,7 @@ Deno.serve(async (req: Request) => {
         }
       })
     );
-    const htmlByUrl = new Map<string, { ok: true; html: string } | { ok: false; error: string }>();
+    const htmlByUrl = new Map<string, FetchedSource>();
     for (const s of fetchSettled) {
       if (s.status === "fulfilled") htmlByUrl.set(s.value.url, s.value.result);
     }
@@ -3186,6 +3199,7 @@ Deno.serve(async (req: Request) => {
     let sourcesUnreachable = 0;
     let findingsCreated = 0;
     const summary: Record<string, string> = {};
+    const sourceRecoveries: { product: string; attempts: number; official_fallback: boolean; identical_tables_removed: number }[] = [];
 
     // Her ürün izole: biri hata verse (parse hatası, ağ hatası, beklenmeyen
     // istisna) de döngü diğerlerini kontrol etmeye devam eder — tek bir
@@ -3202,7 +3216,15 @@ Deno.serve(async (req: Request) => {
         const fetched = source.requires_manual_check
           ? ({ ok: false, error: "manual_required — fetch atlandı" } as const)
           : htmlByUrl.get(source.source_url) ?? ({ ok: false, error: "Fetch sonucu bulunamadı (beklenmeyen durum)" } as const);
-        const result = await processSource(supabase, activeRunId, source, dryRun, fetched, () => confirmSource(source.source_url));
+        let copies = 0;
+        const result = await processSource(supabase, activeRunId, source, dryRun, fetched,
+          () => confirmSource(source.source_url), (count) => { copies = count; });
+        if (result.status === "ok" && fetched.ok &&
+            (copies || fetched.observation.recoveryRoute || fetched.observation.attempts > 1)) {
+          sourceRecoveries.push({ product: source.banks?.name ?? source.bank_id,
+            attempts: fetched.observation.attempts, official_fallback: fetched.observation.recoveryRoute,
+            identical_tables_removed: copies });
+        }
         findingsCreated += result.findingsCreated;
         if (result.status === "unreachable") sourcesUnreachable++;
         summary[source.banks?.name ?? source.bank_id] = result.status;
@@ -3267,6 +3289,13 @@ Deno.serve(async (req: Request) => {
     }
 
     const durationMs = Date.now() - startedAtMs;
+    sourceRecoveries.sort((a, b) => a.product.localeCompare(b.product, "tr"));
+    const recoveryNote = sourceRecoveries.length
+      ? `Otomatik kaynak onarımı: ${sourceRecoveries.map(r => `${r.product} (${[
+        r.attempts > 1 ? `${r.attempts} okuma denemesi` : "",
+        r.official_fallback ? "resmî yedek" : "",
+        r.identical_tables_removed ? `${r.identical_tables_removed} eş tablo` : "",
+      ].filter(Boolean).join(", ")})`).join("; ")}` : null;
 
     await supabase
       .from("rate_check_runs")
@@ -3280,6 +3309,7 @@ Deno.serve(async (req: Request) => {
         pending_products: categoryCounts.change_pending_approval,
         manual_products: categoryCounts.manual_check_required,
         duration_ms: durationMs,
+        notes: [combinedNote, recoveryNote].filter(Boolean).join(" | ") || null,
       })
       .eq("id", runId);
 
@@ -3296,6 +3326,7 @@ Deno.serve(async (req: Request) => {
         summary,
         duration_ms: durationMs,
         source_timings_ms: fetchTimingsMs,
+        source_recoveries: sourceRecoveries,
       },
       200
     );
