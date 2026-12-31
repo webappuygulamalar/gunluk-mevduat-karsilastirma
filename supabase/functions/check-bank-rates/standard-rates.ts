@@ -23,9 +23,10 @@ function fraction(s: string): number {
 
 type Segment = { lo: number; hi: number; amount: number; rate: number; raw: Record<string, string>; reservePct?: number };
 
-function interval(s: string): [number, number] {
+function interval(s: string, allowEnglishAbove = false): [number, number] {
   const t = s.replace(/\*/g, "").trim();
-  const open = t.match(/^(.+?)\s*(?:ve\s+üzeri|[-–—]\s*üzeri)\s*$/i);
+  const open = t.match(/^(.+?)\s*(?:ve\s+üzeri|[-–—]\s*üzeri)\s*$/i) ??
+    (allowEnglishAbove ? t.match(/^(.+?)\s*[-–—]\s*above\s*$/i) : null);
   if (open) return [money(open[1]), END * 100];
   const p = t.split(/[-–—]/);
   if (p.length !== 2) fail("Geçersiz tutar aralığı: " + s);
@@ -45,7 +46,7 @@ function tableRows(html: string): { table: Element; rows: string[][] }[] {
 type Config = {
   headers: string[]; range: number; upper?: number; reserve: number; rate: number;
   form?: "upper" | "lower" | "shared"; marker?: string; cutCurrency?: boolean;
-  currencyColumn?: number; exactYapiKrediTypo?: boolean; allowIdenticalTables?: boolean;
+  currencyColumn?: number; exactYapiKrediTypo?: boolean; allowIdenticalTables?: boolean; allowEnglishAbove?: boolean;
 };
 
 function cells(html: string, cfg: Config): string[][] {
@@ -103,7 +104,7 @@ function matrix(html: string, cfg: Config): Segment[] {
   const rows = cells(html, cfg).map(row => {
     const rawRange = row[cfg.range];
     const [lo, hi] = cfg.upper !== undefined
-      ? [money(rawRange), money(row[cfg.upper])] : interval(rawRange);
+      ? [money(rawRange), money(row[cfg.upper])] : interval(rawRange, cfg.allowEnglishAbove);
     const raw = { "Aralık": rawRange, "Vadesiz": row[cfg.reserve] ?? "", "Standart oran": row[cfg.rate] ?? "" };
     return { lo, hi, amount: cfg.reserve < 0 ? 0 : money(row[cfg.reserve]), rate: cfg.rate < 0 ? 0 : fraction(row[cfg.rate]), raw };
   });
@@ -147,6 +148,23 @@ const anadolu: Config = { headers: ["Renkli Hesap Vadeli Tutar Aralığı", "Vad
 const ing: Config = { headers: ["Türk Lirası Bakiye", "Faiz İşletilmeyecek Tutar", "ING Mobil'den Yeni Müşterilere Özel", "Hoş Geldin Faizi", "Standart Faiz"], range: 0, reserve: 1, rate: 4 };
 const odea: Config = { headers: ["TL-Tutar Aralığı", "Vadesiz Alt Limit", "Hoş Geldin Faiz Oranı", "Yeni Müşteriye Özel Hoş Geldin Faiz Oranı", "1. Dönem Avantajlı Devam Faiz Oranı", "2. Dönem Devam Faiz Oranı"], range: 0, reserve: 1, rate: 5 };
 const alternatif: Config = { headers: ["Döviz Cinsi", "Tutar Aralığı", "Avantajlı Tanışma Faizi", "Standart Faiz Oranı", "Vadesiz Hesapta Kalan Tutar"], range: 1, reserve: 4, rate: 3, form: "lower", currencyColumn: 0 };
+export const ALTERNATIF_VOV_URL = "https://www.alternatifbank.com.tr/bireysel/mevduat/vadeli-mevduat/vov-hesap";
+export const ALTERNATIF_VOV_EN_URL = "https://www.alternatifbank.com.tr/en/retail/deposit/time-deposit-account/vov-account";
+const alternatifEn: Config = { ...alternatif,
+  headers: ["Currency Unit", "Range of Amount", "Advantageous Welcome Interest Rates", "Standard Interest Rates", "Amounts That Will Remain in Demand Account"],
+  allowEnglishAbove: true,
+};
+
+function readAlternatifWelcome(html: string): Segment[] {
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const english = [...doc.querySelectorAll("p, li")].some(el =>
+    key(el.textContent).includes(key("VOV Account Has A 45-Day Welcome Period")));
+  const turkish = key(doc.body?.textContent ?? "").includes(key("45 gün"));
+  if (english === turkish) return fail("VOV tanışma süresi veya tablo dili güvenle doğrulanamadı.");
+  // Locale-specific, complete heading sequences; both map to the exact same
+  // welcome column and normalized monetary treatment, never the standard rate.
+  return matrix(html, { ...(english ? alternatifEn : alternatif), rate: 2 });
+}
 const yapi: Config = { headers: ["Hesaptaki Tutar", "Vadesiz Alt Limit", "Kampanyalı Faiz Oranı", "Kampanya Sonrası Faiz Oranı", "Baz Faiz Oranı"], range: 0, reserve: 1, rate: 3, exactYapiKrediTypo: true };
 const fiba: Config = { headers: ["Kiraz Hesap Vadeli Tutar Aralığı", "Faiz İşletilmeyecek Min. Tutar", "Standart Hoş Geldin Faiz Oranı", "Görüntülü Bankacılığa ve Dijital Kanallara Özel Hoş Geldin Faiz Oranı", "Avantajlı Standart Faiz Oranı", "Fonlu Kiraz Ek Faiz Oranı"], range: 0, reserve: 1, rate: 4 };
 const ziraatGross: Config = { headers: ["Günlük Kazanan Hesap-Tutar Aralığı (TL)", "Faizlendirilmeyecek Tutar (TL)"], range: 0, reserve: 1, rate: -1 };
@@ -236,7 +254,7 @@ export const STANDARD_PRODUCTS = [
   { name: "Fibabanka Kiraz Hesap", previous: "Fibabanka Kiraz Hoş Geldin", url: "https://www.fibabanka.com.tr/mevduat/kiraz-hesap-hos-geldin-faizi", read: readFiba, column: "Avantajlı Standart Faiz Oranı", note: "Hoş geldin, fonlu ve ek ürün faizleri hariç. Yalnızca vadeli oranı doğrulanabilen tutarlar gösterilir." },
   { name: "ING Turuncu Hesap", previous: "ING Hoş geldin", url: "https://www.ing.com.tr/tr/sizin-icin/mevduat/ing-turuncu-hesap", read: (h: string) => matrix(h, ing), column: "Standart Faiz", note: "Hoş geldin ve ek ürün faizleri hariç." },
   { name: "Odeabank Oksijen Hesap", previous: "Odeabank Yeni Müşteriye Özel Oksijen", url: "https://www.odeabank.com.tr/bireysel/mevduat/oksijen-hesap/oksijen-hesap-faiz-oranlari", read: (h: string) => matrix(h, odea), column: "2. Dönem Devam Faiz Oranı", note: "Kalıcı devam oranı. Hoş geldin ve ilk dönem avantajı hariç." },
-  { name: "Alternatifbank VOV Hesap", previous: "Alternatifbank", url: "https://www.alternatifbank.com.tr/bireysel/mevduat/vadeli-mevduat/vov-hesap", read: (h: string) => matrix(h, alternatif), column: "Standart Faiz Oranı", note: "VOV standart oranı. Ek ürün oranları hariç." },
+  { name: "Alternatifbank VOV Hesap", previous: "Alternatifbank", url: ALTERNATIF_VOV_URL, read: (h: string) => matrix(h, alternatif), column: "Standart Faiz Oranı", note: "VOV standart oranı. Ek ürün oranları hariç." },
   { name: "Yapı Kredi Sınırsız Hesap", previous: "Yapı Kredi", url: "https://www.yapikredi.com.tr/bireysel-bankacilik/mevduat-urunleri/sinirsiz-hesap", read: (h: string) => matrix(h, yapi), column: "Kampanya Sonrası Faiz Oranı", note: "Şartsız devam oranı. Ek ürün ve kampanya faizi hariç." },
   { name: "Anadolubank Renkli Hesap", url: "https://www.anadolubank.com.tr/birikim-ve-mevduat/renkli-hesap", read: readAnadolu, column: "Devam Faiz Oranı", note: "Dijital/şube hoş geldin ile Rengarenk ve diğer ek faizler hariç." },
   { name: "HSBC Modern Hesap", url: "https://www.hsbc.com.tr/api/InterestRate/getByType?type=4", read: readHsbc, column: "Standart Faiz Oranı", note: "Genel bireysel oran; Premier ve hoş geldin hariç. Faizlenen tutar en fazla 10 milyon TL." },
@@ -328,7 +346,7 @@ export const WELCOME_PRODUCTS: readonly WelcomeSpec[] = [
   {name:"Fibabanka Kiraz Hesap",url:STANDARD_PRODUCTS[5].url,days:60,column:"Dijital Hoş Geldin Faiz Oranı",marker:"TL Kiraz Hesaplar için 60 Gün",note:"Dijital kanaldan ilk açılış / yeni mevduat. Fonlu Kiraz ve ek faizler hariç.",read:h=>readFiba(h,3)},
   {name:"ING Turuncu Hesap",url:STANDARD_PRODUCTS[6].url,days:90,column:"ING Mobil’den Yeni Müşterilere Özel",marker:"koşulsuz olarak 90 gün",note:"ING Mobil üzerinden ilk kez ING müşterisi olanlar. Fon veya Turuncu Ekstra ile uzatma yok.",read:readIngWelcome},
   {name:"Odeabank Oksijen Hesap",url:STANDARD_PRODUCTS[7].url,days:100,column:"Yeni Müşteriye Özel Hoş Geldin Faiz Oranı",marker:"100 gün süre ile geçerlidir",note:"Yeni müşteriye özel ilk dönem. Devam dönemleri ve ek faiz hariç.",read:h=>matrix(h,{...odea,rate:3})},
-  {name:"Alternatifbank VOV Hesap",url:STANDARD_PRODUCTS[8].url,days:45,column:"Avantajlı Tanışma Faizi",marker:"45 gün",note:"İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç.",read:h=>matrix(h,{...alternatif,rate:2})},
+  {name:"Alternatifbank VOV Hesap",url:ALTERNATIF_VOV_URL,days:45,column:"Avantajlı Tanışma Faizi",note:"İlk VOV dönemi. Bitmeyen Hoş Geldin ek ürün avantajı hariç.",read:readAlternatifWelcome},
   {name:"Yapı Kredi Sınırsız Hesap",url:STANDARD_PRODUCTS[9].url,days:30,column:"Kampanyalı Faiz Oranı",marker:"30 gün geçerli kampanya süresi",note:"Kampanyanın ilk dönemi. Devam oranı ve ek ürünler hariç.",read:h=>matrix(h,{...yapi,rate:2})},
   {name:"Anadolubank Renkli Hesap",url:STANDARD_PRODUCTS[10].url,days:90,column:"Görüntülü Görüşme / Şube Yeni Kazanım Faiz Oranı",marker:"90 gün boyunca değerlenir",note:"Görüntülü görüşme veya uygun şube kanalından yeni kazanım. Rengarenk ek faizi hariç.",read:h=>readAnadolu(h,5)},
   {name:"HSBC Modern Hesap",url:STANDARD_PRODUCTS[11].url,days:45,column:"Hoş Geldin Faiz Oranı",note:"İlk Modern Hesap açılışı. Premier devam oranı ve fonlu süre uzatımı hariç.",read:h=>readHsbc(h,2)},

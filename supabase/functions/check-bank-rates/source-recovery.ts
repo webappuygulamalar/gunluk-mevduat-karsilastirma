@@ -1,5 +1,9 @@
 import { DOMParser, type Element } from "jsr:@b-fuze/deno-dom@0.1.48";
-import { SEKER_WELCOME_URL } from "./standard-rates.ts";
+import {
+  ALTERNATIF_VOV_EN_URL,
+  ALTERNATIF_VOV_URL,
+  SEKER_WELCOME_URL,
+} from "./standard-rates.ts";
 
 type RecoveryRoute = {
   readonly fallback: string;
@@ -11,6 +15,7 @@ const FIBA_REPLACEMENT = {
   fallback: `${FIBA_KIRAZ}-hos-geldin-faizi`,
   failures: [404, 410],
 } as const;
+const TEMPORARY_FAILURES = ["network", 408, 500, 502, 503, 504] as const;
 const OFFICIAL_ROUTES: ReadonlyMap<string, RecoveryRoute> = new Map<
   string,
   RecoveryRoute
@@ -21,7 +26,15 @@ const OFFICIAL_ROUTES: ReadonlyMap<string, RecoveryRoute> = new Map<
   [`${FIBA_KIRAZ.replace("//www.", "//")}?tab=5`, FIBA_REPLACEMENT],
   [SEKER_WELCOME_URL, {
     fallback: SEKER_WELCOME_URL.replace("//www.", "//cdn."),
-    failures: ["network", 408, 500, 502, 503, 504],
+    failures: TEMPORARY_FAILURES,
+  }],
+  [ALTERNATIF_VOV_URL, {
+    fallback: ALTERNATIF_VOV_EN_URL,
+    failures: TEMPORARY_FAILURES,
+  }],
+  ["https://tombank.com.tr/gunluk-kazandiran-hesap.html", {
+    fallback: "https://www.hadibank.com.tr/gunluk-kazandiran-hesap.html",
+    failures: [404, 410, ...TEMPORARY_FAILURES],
   }],
 ]);
 

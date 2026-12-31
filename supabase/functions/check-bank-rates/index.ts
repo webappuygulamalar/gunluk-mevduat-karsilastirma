@@ -197,11 +197,14 @@ const HADI_BANK_NAME = "Hadi Katılım Bankası";
 const TOM_EXPECTED_TIER_COUNT = 9;
 
 function normalizeTomHeader(raw: string): string {
-  return raw
+  const header = raw
     .replace(/[​-‍﻿]/g, "")
     .replace(/\*+/g, "")
     .replace(/\s+/g, " ")
     .trim();
+  // Hadi's product page explicitly states these two labels refer to the same
+  // non-earning current-account amount. The remaining heading pattern is exact.
+  return header === "Kâr Payı Ödenmeyen Tutar" ? "Vadesiz Alt Limit" : header;
 }
 
 export function parseTomBank(html: string): ParseResult {
@@ -224,8 +227,8 @@ export function parseTomBank(html: string): ParseResult {
   if (candidates.length !== 1) {
     return fail(
       candidates.length === 0
-        ? "Beklenen TOM Bank tablo başlıklarını taşıyan table.limit-table bulunamadı"
-        : `Beklenen başlıkları taşıyan birden fazla TOM Bank tablosu bulundu (${candidates.length})`,
+        ? "Hadi Günlük Kazandıran Hesap için doğrulanmış oran tablosu bulunamadı"
+        : `Hadi Günlük Kazandıran Hesap için birden fazla eşleşen tablo bulundu (${candidates.length})`,
     );
   }
   const table = candidates[0];
@@ -1969,7 +1972,9 @@ type SourceRead = { ok: true; html: string; observation: SourceObservation } | {
 type SourceReadAttempt = { ok: true; html: string; resolvedUrl: string } |
   { ok: false; error: string; transient: boolean; retryAfterMs?: number; status?: number };
 const SOURCE_RETRY_DELAYS_MS = [400, 1200];
-const SOURCE_READ_BUDGET_MS = 24_000;
+// Two complete 15 s attempts, backoff and time for a third read. The old
+// 24 s budget could stop before the third attempt and cut a mirror read short.
+const SOURCE_READ_BUDGET_MS = 40_000;
 const SOURCE_REDIRECTS = new Set([301, 302, 303, 307, 308]);
 
 export async function fetchSourcePage(
