@@ -201,14 +201,49 @@ async function fetchBankDataFromLocalJson() {
   return response.json();
 }
 
-// Önce Supabase'deki onaylı/aktif oranlar denenir (her açılışta ağdan
-// güncel okunur). Supabase'e erişilemezse, ağ hatası oluşursa ya da gelen
-// veri geçersiz/boşsa, kullanıcıya hata göstermeden yerel data/banks.json
-// yedeğine sessizce geçilir — yalnızca konsola bir uyarı yazılır.
+function rateFreshnessMessage(entries, checks) {
+  const names = [...new Set(entries.map((entry) => entry.banka))];
+  if (!Array.isArray(checks) || !checks.length ||
+      checks.some((check) => typeof check?.product !== "string" || typeof check.verified !== "boolean")) {
+    return "Oranların güncelliği doğrulanamadı. Hesaplama sistemde kayıtlı oranları kullanıyor.";
+  }
+  const byProduct = new Map(checks.map(({ product, verified }) => [product, verified]));
+  const unverified = names.filter((name) => byProduct.get(name) !== true);
+  if (!unverified.length) return "";
+  if (unverified.length === names.length) {
+    return "Güncel oran kontrolü doğrulanamadı. Hesaplama sistemde kayıtlı oranları kullanıyor.";
+  }
+  const products = unverified.slice(0, 3).join(", ") +
+    (unverified.length > 3 ? ` ve ${unverified.length - 3} ürün daha` : "");
+  return `Güncelliği doğrulanamayan ürünler: ${products}. Bu ürünlerde kayıtlı oran kullanılıyor.`;
+}
+
+function setRateFreshnessMessage(message) {
+  const notice = document.getElementById("rate-freshness-notice");
+  notice.textContent = message;
+  notice.hidden = !message;
+}
+
+async function showLiveRateFreshness(entries) {
+  let checks = null;
+  try {
+    const { data, error } = await supabaseClient.rpc("public_rate_freshness")
+      .abortSignal(AbortSignal.timeout(3500));
+    if (!error) checks = data;
+  } catch {
+    // A failed status request does not make usable rate data invalid.
+  }
+  setRateFreshnessMessage(rateFreshnessMessage(entries, checks));
+}
+
+// Keep calculations available on outage, but never label the bundled
+// snapshot or a failed source verification as current bank rates.
 async function loadBankData() {
   if (supabaseClient) {
     try {
-      return await fetchActiveRatesFromSupabase();
+      const entries = await fetchActiveRatesFromSupabase();
+      await showLiveRateFreshness(entries);
+      return entries;
     } catch (err) {
       console.warn(
         "Supabase'ten oran verisi alınamadı, yerel data/banks.json yedeğine geçiliyor:",
@@ -218,7 +253,9 @@ async function loadBankData() {
   } else {
     console.warn("Supabase istemcisi kullanılamıyor, yerel data/banks.json yedeğine geçiliyor.");
   }
-  return fetchBankDataFromLocalJson();
+  const entries = await fetchBankDataFromLocalJson();
+  setRateFreshnessMessage("Canlı oran verisi alınamadı. Yedek oranlar kullanılıyor; güncel olmayabilir.");
+  return entries;
 }
 
 function findBandForBank(entries, principal) {

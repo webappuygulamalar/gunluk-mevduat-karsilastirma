@@ -16,7 +16,7 @@
   <link rel="icon" href="icons/icon-192.png" />
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
 
-  <link rel="stylesheet" href="style.css?v=33" />
+  <link rel="stylesheet" href="style.css?v=35" />
 </head>
 <body>
   <div class="app">
@@ -60,6 +60,7 @@
       </section>
 
       <section id="results-section" class="results-section" hidden aria-live="polite">
+        <p id="rate-freshness-notice" class="rate-freshness-notice" hidden></p>
         <figure id="rate-chart" class="rate-chart" hidden aria-labelledby="rate-chart-title">
           <figcaption class="rate-chart-header">
             <h2 id="rate-chart-title" class="rate-chart-title">Yıllık Brüt Oranlar</h2>
@@ -100,7 +101,7 @@
     </main>
 
     <footer class="disclaimer">
-      Hesaplamalar %17,5 stopaj ve 365 gün üzerinden yapılır. Dönem tahmini, bugünkü oranın değişmediğini varsayar; tanışma sonrası getiri dahil değildir. Tahmini kâr payı taahhüt değildir.
+      Hesaplamalar %17,5 stopaj ve 365 gün üzerinden yapılır. Dönem tahmini, hesaplamada kullanılan oranın değişmediğini varsayar; tanışma sonrası getiri dahil değildir. Tahmini kâr payı taahhüt değildir.
     </footer>
   </div>
 
@@ -176,6 +177,6 @@
   </template>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.115.0/dist/umd/supabase.min.js"></script>
-  <script src="app.js?v=33"></script>
+  <script src="app.js?v=35"></script>
 </body>
 </html>

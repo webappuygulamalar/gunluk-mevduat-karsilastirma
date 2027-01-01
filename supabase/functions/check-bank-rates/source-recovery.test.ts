@@ -143,6 +143,23 @@ Deno.test("a long Retry-After is respected without using the fallback to evade i
   assertEquals(urls, [SEKER_WELCOME_URL]);
 });
 
+Deno.test("VOV preserves failure after timeouts on both official language pages", async () => {
+  const urls: string[] = [];
+  const delays: number[] = [];
+  const result = await fetchSourcePage(ALTERNATIF_VOV_URL, true, {
+    now: () => 0,
+    sleep: (ms) => { delays.push(ms); return Promise.resolve(); },
+    request: ((url: URL) => {
+      urls.push(url.href);
+      return Promise.reject(new TypeError("connection timeout"));
+    }) as typeof fetch,
+  });
+  assertEquals(urls, [ALTERNATIF_VOV_URL, ALTERNATIF_VOV_EN_URL, ALTERNATIF_VOV_EN_URL]);
+  assertEquals(delays, [400, 1200]);
+  assert(!result.ok);
+  assert(result.error.includes("3 deneme"));
+});
+
 Deno.test("Hadi accepts its renamed non-earning balance header without switching rate columns", async () => {
   const html = await Deno.readTextFile(
     new URL("./fixtures/tombank_full_structure_20261026.html", import.meta.url),

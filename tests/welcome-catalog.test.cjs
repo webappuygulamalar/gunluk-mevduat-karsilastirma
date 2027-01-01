@@ -8,7 +8,7 @@ const root = path.join(__dirname,"..");
 const entries = JSON.parse(fs.readFileSync(path.join(root,"data/banks.json"),"utf8"));
 const script = fs.readFileSync(path.join(root,"app.js"),"utf8");
 
-function load(data) {
+function load(data, globals = {}) {
   const inputs = new Map();
   const template = { content: { cloneNode() {
     const values = new Map();
@@ -22,11 +22,51 @@ function load(data) {
       if (id.endsWith("-template")) return template;
       if (!inputs.has(id)) inputs.set(id, { addEventListener() {} });
       return inputs.get(id);
-    }}, navigator: {}, console, data,
+    }}, navigator: {}, console, data, AbortSignal, ...globals,
   });
-  vm.runInContext(script + "\nloadBankData=async()=>data; renderResults=items=>{ rows=items; };", ctx);
+  vm.runInContext(script + (data ? "\nloadBankData=async()=>data;" : "") +
+    "\nrenderResults=items=>{ rows=items; };", ctx);
   return { ctx, inputs };
 }
+
+test("Calculate identifies the unverified product without altering the displayed rates", async () => {
+  const alternative = "Alternatifbank VOV Hesap — Tanışma";
+  const example = name => ({ banks: { name, general_rate_fallback: name !== alternative,
+    welcome_days: name === alternative ? 45 : null }, alt_limit: 1000, ust_limit: 1000000,
+    yillik_brut_oran: .43, vadesizde_kalacak: 1000 });
+  const response = { data: [{ product: "Hadi Katılım Bankası", verified: true },
+    { product: alternative, verified: false }] };
+  const { ctx, inputs } = load(null, { supabase: { createClient: () => ({
+    from: () => ({ select: () => ({ eq: () => ({ eq: async () =>
+      ({ data: [example("Hadi Katılım Bankası"), example(alternative)] }) }) }) }),
+    rpc: (name) => { assert.equal(name, "public_rate_freshness"); return { abortSignal: async () => response }; },
+  }) } });
+  inputs.get("principal").value = "100000";
+  inputs.get("gun-sayisi").value = "30";
+  await vm.runInContext("handleCalculate()", ctx);
+  const notice = inputs.get("rate-freshness-notice");
+  assert.equal(notice.hidden, false);
+  assert.match(notice.textContent, /Alternatifbank.*kayıtlı oran/);
+  assert.doesNotMatch(notice.textContent, /Hadi/);
+  assert.deepEqual(Array.from(ctx.rows, x => x.data.yillikBrutOran), [.43,.43]);
+  response.data[1].verified = true;
+  await vm.runInContext("handleCalculate()", ctx);
+  assert.equal(notice.hidden, true);
+  response.error = { message: "Unavailable" };
+  await vm.runInContext("handleCalculate()", ctx);
+  assert.match(notice.textContent, /güncelliği doğrulanamadı/);
+  assert.equal(ctx.rows.length, 2);
+});
+
+test("Calculate labels the bundled JSON explicitly when live rates are unavailable", async () => {
+  const { ctx, inputs } = load(null, { fetch: async () => ({ ok: true, json: async () => entries }),
+    console: { ...console, warn() {} } });
+  inputs.get("principal").value = "100000";
+  inputs.get("gun-sayisi").value = "30";
+  await vm.runInContext("handleCalculate()", ctx);
+  assert.match(inputs.get("rate-freshness-notice").textContent, /Yedek oranlar kullanılıyor/);
+  assert.ok(ctx.rows.length > 0);
+});
 
 test("Only the welcome product name has a suffix; rate cells contain just percentages", () => {
   const {ctx}=load(entries);

@@ -1,9 +1,9 @@
-const CACHE_NAME = "gunluk-mevduat-v34";
+const CACHE_NAME = "gunluk-mevduat-v35";
 const APP_SHELL = [
   "./",
   "./index.html",
-  "./style.css?v=33",
-  "./app.js?v=33",
+  "./style.css?v=35",
+  "./app.js?v=35",
   "./manifest.json",
   "./data/banks.json",
   "./icons/icon-192.png",
